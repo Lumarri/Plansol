@@ -67,7 +67,7 @@ void main() {
       tester,
     ) async {
       await loadApp(tester, PlansolStore(), size: size);
-      expect(find.text('Encuentra tu próximo trabajo.'), findsOneWidget);
+      expect(find.text('Trabajos en Lima'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.drag(
         find.byType(SingleChildScrollView).first,

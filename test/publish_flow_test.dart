@@ -133,7 +133,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(PublishFlow), findsNothing);
-    expect(find.text('Encuentra tu próximo trabajo.'), findsOneWidget);
+    expect(find.text('Trabajos en Lima'), findsOneWidget);
     expect(store.jobs, hasLength(6));
     expect(tester.takeException(), isNull);
   });

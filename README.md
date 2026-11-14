@@ -44,6 +44,15 @@ Fuentes del catálogo: [INEI: 43 distritos de Lima](https://www.gob.pe/instituci
 
 ## Recorridos del prototipo
 
+### Buscar y postular · 0.4
+
+1. **Explorar:** compara monto, distrito, trabajo y disponibilidad. El selector indica Toda Lima o el área que realmente filtra. Filtros muestra su cantidad y cada criterio activo puede quitarse por separado; Ordenar está junto a los resultados. Guardar búsqueda está en Opciones de búsqueda.
+2. **Detalle:** una pantalla propia muestra las condiciones y mantiene visible Postular a este trabajo. Volver conserva la consulta, los filtros y el desplazamiento.
+3. **Propuesta:** monto, presentación, celular obligatorio y correo opcional. Se conserva lo escrito al volver; Guardar borrador y salir permite retomarlo por trabajo durante esta sesión. Descartar borrador solicita confirmación.
+4. **Confirmación:** el envío evita duplicados y elimina el borrador únicamente si tuvo éxito. Ver mi propuesta lleva directamente a Mi actividad. Los errores mantienen los datos y permiten corregir o reintentar.
+
+El guardado continúa siendo local y síncrono; cerrar el proceso borra los datos. [Auditoría, decisiones y comparación antes/después](docs/ux-review.md).
+
 - Explorar, buscar sin distinguir tildes, filtrar por categoría, zona, distrito y presupuesto y ordenar trabajos.
 - Abrir los detalles, guardar trabajos y enviar una propuesta con monto, presentación, teléfono obligatorio y correo opcional. Se evita postular dos veces al mismo trabajo.
 - Publicar un trabajo siguiendo las cinco pantallas y encontrarlo en **Mi actividad → Mis publicaciones**.
@@ -83,4 +92,4 @@ flutter test
 flutter build apk --debug --target-platform android-arm64
 ```
 
-El código se organiza en `lib/app.dart` (navegación principal), `lib/publishing/` (rutas y borrador de publicación), `lib/location/` (catálogo de Lima y selector compartido), `lib/career/` (perfil y seguimiento), `lib/search/` (criterios guardables y coincidencias), `lib/sheets.dart` (detalles y propuestas), `lib/widgets.dart` (componentes), `lib/store.dart` (estado de la demo), `lib/models.dart`, `lib/validators.dart` y `lib/theme.dart`.
+El código se organiza en `lib/app.dart` (navegación principal), `lib/jobs/` (detalle y postulación), `lib/publishing/` (rutas y borrador de publicación), `lib/location/` (catálogo de Lima y selector compartido), `lib/career/` (perfil y seguimiento), `lib/search/` (criterios guardables y coincidencias), `lib/sheets.dart` (acuerdos y paneles auxiliares), `lib/widgets.dart` (componentes), `lib/store.dart` (estado de la demo), `lib/models.dart`, `lib/validators.dart` y `lib/theme.dart`.

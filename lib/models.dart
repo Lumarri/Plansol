@@ -47,6 +47,16 @@ class Job {
   final bool isMine, urgent;
 }
 
+class ApplicationDraft {
+  const ApplicationDraft({
+    required this.amount,
+    required this.message,
+    required this.phone,
+    required this.email,
+  });
+  final String amount, message, phone, email;
+}
+
 class Application {
   Application({
     required this.job,

@@ -5,6 +5,13 @@ String? validateAmount(String? value) {
       : null;
 }
 
+String? validateApplicationMessage(String? value) {
+  final length = value?.trim().length ?? 0;
+  if (length < 15) return 'Cuéntale cómo puedes ayudar (mínimo 15 caracteres).';
+  if (length > 600) return 'Usa un máximo de 600 caracteres.';
+  return null;
+}
+
 String? validateJobTitle(String? value) {
   final length = value?.trim().length ?? 0;
   if (length < 8) return 'Escribe un título de al menos 8 caracteres.';

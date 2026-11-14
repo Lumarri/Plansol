@@ -7,6 +7,16 @@ import 'career/worker_profile.dart';
 import 'search/job_search.dart';
 
 class PlansolStore extends ChangeNotifier {
+  final Map<String, ApplicationDraft> _applicationDrafts = {};
+
+  ApplicationDraft? applicationDraftFor(Job job) => _applicationDrafts[job.id];
+
+  // Draft text is kept in memory without rebuilding the job list per keystroke.
+  void saveApplicationDraft(Job job, ApplicationDraft draft) {
+    if (!job.isMine && !hasApplied(job)) _applicationDrafts[job.id] = draft;
+  }
+
+  void discardApplicationDraft(Job job) => _applicationDrafts.remove(job.id);
   WorkerProfile profile = WorkerProfile();
   final List<SavedJobSearch> savedSearches = [];
   String location = 'Barranco, Lima';
@@ -239,6 +249,7 @@ class PlansolStore extends ChangeNotifier {
         },
       ),
     );
+    discardApplicationDraft(job);
     notifyListeners();
     return true;
   }

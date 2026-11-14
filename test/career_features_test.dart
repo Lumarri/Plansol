@@ -340,6 +340,8 @@ void main() {
       await tester.ensureVisible(find.byKey(const Key('filter-submit')));
       await tester.tap(find.byKey(const Key('filter-submit')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Opciones de búsqueda'));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const Key('save-search')));
       await tester.tap(find.byKey(const Key('save-search')));
       await tester.pumpAndSettle();
@@ -407,8 +409,7 @@ void main() {
       final application = store.applications.single;
       expect(application.email, 'ana@example.com');
       expect(application.profileName, 'Ana Torres');
-      await tester.ensureVisible(find.byTooltip('Cerrar'));
-      await tester.tap(find.byTooltip('Cerrar'));
+      await tester.tap(find.byTooltip('Volver a trabajos'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Mi actividad'));
       await tester.pumpAndSettle();

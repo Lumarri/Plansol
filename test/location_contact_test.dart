@@ -178,7 +178,7 @@ void main() {
     (tester) async {
       final store = PlansolStore()..publish(northJob);
       await load(tester, store);
-      await tester.tap(find.text('Barranco, Lima'));
+      await tester.tap(find.byKey(const Key('choose-community')));
       await tester.pumpAndSettle();
       await choose(tester, 'community-zone', 'Lima Norte');
       await choose(tester, 'community-location', 'Comas');

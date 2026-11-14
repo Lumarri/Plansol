@@ -54,6 +54,7 @@ class Brand extends StatelessWidget {
       const SizedBox(width: 7),
       Text(
         'plansol',
+        textScaler: TextScaler.noScaling,
         style: heading(small ? 23 : 27).copyWith(letterSpacing: -1.1),
       ),
     ],
@@ -148,9 +149,10 @@ class JobCard extends StatefulWidget {
     required this.saved,
     required this.onOpen,
     required this.onSave,
+    this.hasDraft = false,
   });
   final Job job;
-  final bool saved;
+  final bool saved, hasDraft;
   final VoidCallback onOpen, onSave;
   @override
   State<JobCard> createState() => _JobCardState();
@@ -161,6 +163,7 @@ class _JobCardState extends State<JobCard> {
   @override
   Widget build(BuildContext context) {
     final job = widget.job;
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 19;
     return MouseRegion(
       onEnter: (_) => setState(() => hovered = true),
       onExit: (_) => setState(() => hovered = false),
@@ -175,143 +178,128 @@ class _JobCardState extends State<JobCard> {
           child: InkWell(
             onTap: widget.onOpen,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 12, 17),
+              padding: const EdgeInsets.fromLTRB(16, 12, 12, 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: Palette.sage,
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                        child: Icon(
-                          job.category.icon,
-                          color: Palette.olive,
-                          size: 19,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              job.category.label,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Palette.muted,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Wrap(
+                            spacing: 10,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                'S/ ${job.amount}',
+                                style: Theme.of(context).textTheme.titleLarge
+                                    ?.copyWith(fontWeight: FontWeight.w700),
                               ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              job.owner,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: widget.onSave,
-                        tooltip: widget.saved
-                            ? 'Quitar de guardados'
-                            : 'Guardar trabajo',
-                        visualDensity: VisualDensity.compact,
-                        icon: AnimatedSwitcher(
-                          duration: motionDuration(context),
-                          transitionBuilder: (child, animation) =>
-                              ScaleTransition(
-                                scale: Tween<double>(
-                                  begin: .8,
-                                  end: 1,
-                                ).animate(animation),
-                                child: FadeTransition(
-                                  opacity: animation,
-                                  child: child,
+                              Text(
+                                job.location,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: Palette.muted,
                                 ),
                               ),
-                          child: Icon(
-                            widget.saved
-                                ? Icons.bookmark_rounded
-                                : Icons.bookmark_border_rounded,
-                            key: ValueKey(widget.saved),
-                            size: 21,
-                            color: widget.saved ? Palette.clay : Palette.muted,
+                            ],
+                          ),
+                        ),
+                      ),
+                      Semantics(
+                        toggled: widget.saved,
+                        child: IconButton(
+                          onPressed: widget.onSave,
+                          tooltip: widget.saved
+                              ? 'Quitar de guardados'
+                              : 'Guardar trabajo',
+                          icon: AnimatedSwitcher(
+                            duration: motionDuration(context),
+                            transitionBuilder: (child, animation) =>
+                                ScaleTransition(
+                                  scale: Tween<double>(
+                                    begin: .8,
+                                    end: 1,
+                                  ).animate(animation),
+                                  child: FadeTransition(
+                                    opacity: animation,
+                                    child: child,
+                                  ),
+                                ),
+                            child: Icon(
+                              widget.saved
+                                  ? Icons.bookmark_rounded
+                                  : Icons.bookmark_border_rounded,
+                              key: ValueKey(widget.saved),
+                              size: 21,
+                              color: widget.saved
+                                  ? Palette.clay
+                                  : Palette.muted,
+                            ),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   Text(
                     job.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: largeText ? null : 3,
+                    overflow: largeText ? null : TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      height: 1.35,
-                      letterSpacing: -.25,
+                      height: 1.4,
                     ),
-                  ),
-                  const SizedBox(height: 7),
-                  Text(
-                    '${job.location} · ${job.time}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: Palette.muted),
                   ),
                   const SizedBox(height: 10),
-                  Text(
-                    job.description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Palette.muted,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 6,
                     children: [
                       Text(
-                        'S/ ${job.amount}',
+                        job.category.label,
                         style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -.5,
+                          fontSize: 12,
+                          color: Palette.muted,
                         ),
                       ),
-                      const SizedBox(width: 7),
-                      const Expanded(
-                        child: Text(
-                          'por trabajo',
-                          style: TextStyle(fontSize: 11, color: Palette.muted),
+                      Text(
+                        job.when,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Palette.muted,
                         ),
                       ),
                       if (job.urgent)
-                        const Pill(
+                        const Text(
                           'Para hoy',
-                          color: Palette.peach,
-                          foreground: Palette.clay,
-                          icon: Icons.bolt_rounded,
-                        )
-                      else
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 17,
-                          color: Palette.muted,
+                          style: TextStyle(
+                            color: Palette.clay,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                     ],
                   ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Publicado por ${job.owner}',
+                    style: const TextStyle(fontSize: 12, color: Palette.muted),
+                  ),
+                  if (widget.hasDraft) ...[
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Borrador de propuesta · Puedes retomarlo',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

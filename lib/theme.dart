@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 abstract final class Palette {
   static const paper = Color(0xFFFAFAF7);
   static const ink = Color(0xFF232724);
-  static const muted = Color(0xFF686E69);
+  static const muted = Color(0xFF59615B);
   static const line = Color(0xFFE4E7E2);
   static const olive = Color(0xFF485449);
   static const sage = Color(0xFFF0F3EF);
@@ -11,6 +11,17 @@ abstract final class Palette {
   static const peach = Color(0xFFFAEEE8);
   static const yellow = Color(0xFFE8D9C4);
   static const white = Colors.white;
+  static const success = Color(0xFF2D633B);
+  static const successSurface = Color(0xFFEDF5EE);
+  static const error = Color(0xFFAD302A);
+}
+
+abstract final class AppLayout {
+  static const gutter = 20.0;
+  static const section = 24.0;
+  static const radius = 10.0;
+  static const touch = 48.0;
+  static const contentWidth = 720.0;
 }
 
 Duration motionDuration(BuildContext context, [int milliseconds = 180]) =>
@@ -25,10 +36,24 @@ ThemeData buildTheme() => ThemeData(
     primary: Palette.ink,
     secondary: Palette.clay,
     surface: Palette.paper,
+    error: Palette.error,
   ),
   scaffoldBackgroundColor: Palette.paper,
   fontFamily: 'DM Sans',
   textTheme: const TextTheme(
+    headlineSmall: TextStyle(
+      fontSize: 26,
+      fontWeight: FontWeight.w700,
+      height: 1.2,
+      letterSpacing: -.7,
+      color: Palette.ink,
+    ),
+    titleLarge: TextStyle(
+      fontSize: 21,
+      fontWeight: FontWeight.w600,
+      height: 1.3,
+      color: Palette.ink,
+    ),
     bodyMedium: TextStyle(fontSize: 14, color: Palette.ink, height: 1.5),
     bodyLarge: TextStyle(fontSize: 16, color: Palette.ink, height: 1.5),
     titleMedium: TextStyle(
@@ -71,6 +96,7 @@ ThemeData buildTheme() => ThemeData(
       (states) => TextStyle(
         fontFamily: 'DM Sans',
         fontSize: 11,
+        height: 1.2,
         fontWeight: states.contains(WidgetState.selected)
             ? FontWeight.w700
             : FontWeight.w500,
@@ -87,7 +113,8 @@ ThemeData buildTheme() => ThemeData(
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     labelStyle: const TextStyle(
       fontFamily: 'DM Sans',
-      fontSize: 12,
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
       color: Palette.ink,
     ),
     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
@@ -109,7 +136,7 @@ ThemeData buildTheme() => ThemeData(
   outlinedButtonTheme: OutlinedButtonThemeData(
     style: OutlinedButton.styleFrom(
       foregroundColor: Palette.ink,
-      minimumSize: const Size(0, 46),
+      minimumSize: const Size(0, AppLayout.touch),
       side: const BorderSide(color: Palette.line),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       textStyle: const TextStyle(
@@ -121,6 +148,7 @@ ThemeData buildTheme() => ThemeData(
   ),
   textButtonTheme: TextButtonThemeData(
     style: TextButton.styleFrom(
+      minimumSize: const Size(AppLayout.touch, AppLayout.touch),
       foregroundColor: Palette.ink,
       textStyle: const TextStyle(
         fontFamily: 'DM Sans',
@@ -129,7 +157,15 @@ ThemeData buildTheme() => ThemeData(
       ),
     ),
   ),
+  iconButtonTheme: IconButtonThemeData(
+    style: IconButton.styleFrom(
+      minimumSize: const Size(AppLayout.touch, AppLayout.touch),
+      tapTargetSize: MaterialTapTargetSize.padded,
+    ),
+  ),
   inputDecorationTheme: InputDecorationTheme(
+    errorMaxLines: 4,
+    helperMaxLines: 4,
     filled: true,
     fillColor: Palette.white,
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),

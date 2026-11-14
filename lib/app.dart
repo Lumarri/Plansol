@@ -11,6 +11,7 @@ import 'widgets.dart';
 import 'career/profile_page.dart';
 import 'career/application_tracking.dart';
 import 'search/job_search.dart';
+import 'jobs/job_details_page.dart';
 
 class PlansolShell extends StatefulWidget {
   const PlansolShell({super.key, required this.store});
@@ -20,6 +21,47 @@ class PlansolShell extends StatefulWidget {
 }
 
 class _PlansolShellState extends State<PlansolShell> {
+  static const destinations = [
+    NavigationDestination(
+      icon: Icon(Icons.explore_outlined),
+      selectedIcon: Icon(Icons.explore_rounded),
+      label: 'Explorar',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.work_outline_rounded),
+      selectedIcon: Icon(Icons.work_rounded),
+      label: 'Mi actividad',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.handshake_outlined),
+      selectedIcon: Icon(Icons.handshake_rounded),
+      label: 'Acuerdos',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.bookmark_border_rounded),
+      selectedIcon: Icon(Icons.bookmark_rounded),
+      label: 'Guardados',
+    ),
+  ];
+  double navigationHeight(BuildContext context, double width) {
+    final scaler = MediaQuery.textScalerOf(context);
+    if (scaler.scale(11) <= 11) return 64;
+    final style = Theme.of(context).navigationBarTheme.labelTextStyle
+        ?.resolve({WidgetState.selected});
+    var labelHeight = 0.0;
+    for (final destination in destinations) {
+      final painter = TextPainter(
+        text: TextSpan(text: destination.label, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+      )..layout(maxWidth: width / destinations.length - 8);
+      if (painter.height > labelHeight) labelHeight = painter.height;
+      painter.dispose();
+    }
+    final height = labelHeight + 48; // Icon, separation and vertical tap area.
+    return height < 64 ? 64 : height;
+  }
+
   final search = TextEditingController();
   final scroll = ScrollController();
   final searchFocus = FocusNode();
@@ -46,6 +88,26 @@ class _PlansolShellState extends State<PlansolShell> {
   void navigate(int index) {
     setState(() => page = index);
     if (scroll.hasClients) scroll.jumpTo(0);
+  }
+
+  Future<void> _openJob(Job job) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final showActivity = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        settings: RouteSettings(name: '/jobs/${job.id}'),
+        builder: (_) => JobDetailsPage(job: job, store: store),
+      ),
+    );
+    if (!mounted) return;
+    if (showActivity == true) {
+      setState(() {
+        activityTab = 0;
+        applicationFilter = null;
+      });
+      navigate(1);
+    } else {
+      setState(() {});
+    }
   }
 
   Future<void> publish() async {
@@ -167,33 +229,12 @@ class _PlansolShellState extends State<PlansolShell> {
           bottomNavigationBar: desktop
               ? null
               : NavigationBar(
-                  height: 64,
+                  height: navigationHeight(context, constraints.maxWidth),
                   selectedIndex: page,
                   backgroundColor: Palette.white,
                   indicatorColor: Colors.transparent,
                   onDestinationSelected: navigate,
-                  destinations: const [
-                    NavigationDestination(
-                      icon: Icon(Icons.explore_outlined),
-                      selectedIcon: Icon(Icons.explore_rounded),
-                      label: 'Explorar',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.work_outline_rounded),
-                      selectedIcon: Icon(Icons.work_rounded),
-                      label: 'Mi actividad',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.handshake_outlined),
-                      selectedIcon: Icon(Icons.handshake_rounded),
-                      label: 'Acuerdos',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.bookmark_border_rounded),
-                      selectedIcon: Icon(Icons.bookmark_rounded),
-                      label: 'Guardados',
-                    ),
-                  ],
+                  destinations: destinations,
                 ),
         );
       },
@@ -363,7 +404,7 @@ class _PlansolShellState extends State<PlansolShell> {
                 onTap: _profile,
                 borderRadius: BorderRadius.circular(24),
                 child: Padding(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(8),
                   child: PersonAvatar(
                     initials: store.profile.initials,
                     color: Palette.sage,
@@ -378,106 +419,159 @@ class _PlansolShellState extends State<PlansolShell> {
     ),
   );
 
+  List<(String, String, VoidCallback)> get activeFilters => [
+    if (category != Category.all)
+      (
+        'category',
+        category.label,
+        () => setState(() => category = Category.all),
+      ),
+    if (zone != null)
+      (
+        'zone',
+        zone!.label,
+        () => setState(() {
+          zone = null;
+          district = null;
+        }),
+      ),
+    if (district != null)
+      ('district', district!, () => setState(() => district = null)),
+    if (minBudget > 0 || maxBudget < 100000)
+      (
+        'budget',
+        '${minBudget > 0 ? 'Desde S/ $minBudget' : 'Cualquier monto'}${maxBudget < 100000 ? ' · Hasta S/ $maxBudget' : ''}',
+        () => setState(() {
+          minBudget = 0;
+          maxBudget = 100000;
+        }),
+      ),
+    if (urgentOnly)
+      ('urgent', 'Para hoy', () => setState(() => urgentOnly = false)),
+    if (excludeApplied)
+      ('applied', 'Sin postular', () => setState(() => excludeApplied = false)),
+    if (forYou)
+      ('profile', 'Según mi perfil', () => setState(() => forYou = false)),
+  ];
+
   Widget _explore(bool mobile) {
     final jobs = filteredJobs;
+    final filters = activeFilters;
     final saved = store.savedSearches.any(
       (item) => item.criteria.signature == currentSearch.signature,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InkWell(
-          onTap: _chooseLocation,
-          borderRadius: BorderRadius.circular(6),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 7),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.location_on_outlined,
-                  size: 15,
-                  color: Palette.muted,
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  store.location,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(width: 3),
-                const Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  size: 16,
-                  color: Palette.muted,
-                ),
-              ],
-            ),
-          ),
+        Text(
+          'Trabajos en Lima',
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
-        const SizedBox(height: 14),
-        Text('Encuentra tu próximo trabajo.', style: heading(mobile ? 28 : 32)),
-        const SizedBox(height: 8),
-        const Text(
-          'Oficios y trabajos puntuales en Lima.',
-          style: TextStyle(color: Palette.muted, fontSize: 13),
-        ),
-        const SizedBox(height: 24),
-        Row(
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: TextField(
-                key: const Key('search-jobs'),
-                controller: search,
-                focusNode: searchFocus,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: 'Busca un oficio o trabajo',
-                  prefixIcon: const Icon(
-                    Icons.search_rounded,
-                    color: Palette.muted,
-                    size: 21,
-                  ),
-                  suffixIcon: search.text.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: 'Limpiar búsqueda',
-                          onPressed: () {
-                            search.clear();
-                            setState(() {});
-                          },
-                          icon: const Icon(Icons.close_rounded, size: 18),
-                        ),
-                ),
+            TextButton.icon(
+              key: const Key('choose-community'),
+              onPressed: _chooseLocation,
+              icon: const Icon(Icons.location_on_outlined, size: 17),
+              label: Text(
+                district != null
+                    ? '$district, Lima'
+                    : zone?.label ?? 'Toda Lima',
               ),
             ),
-            const SizedBox(width: 10),
-            SizedBox(
-              height: 52,
-              child: OutlinedButton(
-                onPressed: _filters,
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: Palette.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                ),
-                child: Badge(
-                  isLabelVisible:
-                      zone != null ||
-                      district != null ||
-                      maxBudget != 100000 ||
-                      minBudget > 0 ||
-                      urgentOnly ||
-                      excludeApplied,
-                  backgroundColor: Palette.clay,
-                  child: const Icon(Icons.tune_rounded, size: 20),
-                ),
-              ),
+            TextButton.icon(
+              onPressed: publish,
+              icon: const Icon(Icons.add_rounded, size: 17),
+              label: const Text('Publicar trabajo'),
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
+        TextField(
+          key: const Key('search-jobs'),
+          controller: search,
+          focusNode: searchFocus,
+          textInputAction: TextInputAction.search,
+          onChanged: (_) => setState(() {}),
+          onSubmitted: (_) => searchFocus.unfocus(),
+          decoration: InputDecoration(
+            hintText: 'Oficio, trabajo o distrito',
+            prefixIcon: const Icon(
+              Icons.search_rounded,
+              color: Palette.muted,
+              size: 21,
+            ),
+            suffixIcon: search.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Limpiar búsqueda',
+                    onPressed: () {
+                      search.clear();
+                      setState(() {});
+                    },
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                  ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            OutlinedButton.icon(
+              key: const Key('open-filters'),
+              onPressed: _filters,
+              icon: const Icon(Icons.tune_rounded, size: 18),
+              label: Text(
+                filters.isEmpty ? 'Filtros' : 'Filtros (${filters.length})',
+              ),
+            ),
+            FilterChip(
+              key: const Key('for-you-filter'),
+              label: const Text('Para ti'),
+              selected: forYou,
+              onSelected: (value) => setState(() {
+                forYou = value;
+                if (value) sort = 'match';
+              }),
+            ),
+            PopupMenuButton<String>(
+              key: const Key('search-options'),
+              tooltip: 'Opciones de búsqueda',
+              onSelected: (value) {
+                if (value == 'save') {
+                  store.saveSearch(currentSearch);
+                  showToast(
+                    context,
+                    'Búsqueda guardada. La encontrarás en Guardados.',
+                  );
+                } else {
+                  _restoreSearch(const JobSearch());
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  key: const Key('save-search'),
+                  value: 'save',
+                  enabled: !saved,
+                  child: Text(
+                    saved ? 'Búsqueda ya guardada' : 'Guardar búsqueda',
+                  ),
+                ),
+                if (filters.isNotEmpty || search.text.isNotEmpty)
+                  const PopupMenuItem(
+                    value: 'clear',
+                    child: Text('Limpiar búsqueda y filtros'),
+                  ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -493,19 +587,20 @@ class _PlansolShellState extends State<PlansolShell> {
                       backgroundColor: Colors.transparent,
                       selectedColor: Palette.ink,
                       side: BorderSide(
-                        color: c == category ? Palette.ink : Palette.line,
+                        color: c == category ? Palette.ink : Colors.transparent,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
                       labelStyle: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
                         color: c == category ? Palette.white : Palette.muted,
                       ),
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
-                        vertical: 7,
+                        vertical: 8,
                       ),
                     ),
                   ),
@@ -513,68 +608,47 @@ class _PlansolShellState extends State<PlansolShell> {
                 .toList(),
           ),
         ),
-        const SizedBox(height: 10),
+        if (filters.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: filters
+                .map(
+                  (filter) => TextButton.icon(
+                    key: Key('active-filter-${filter.$1}'),
+                    onPressed: filter.$3,
+                    style: TextButton.styleFrom(
+                      backgroundColor: Palette.sage,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    icon: const Icon(Icons.close_rounded, size: 16),
+                    label: Text(
+                      filter.$2,
+                      semanticsLabel: 'Quitar filtro: ${filter.$2}',
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+        ],
+        if (forYou)
+          TextButton(
+            onPressed: _profile,
+            child: Text('Editar perfil · ${store.profile.district}'),
+          ),
+        const SizedBox(height: 18),
         Wrap(
-          spacing: 8,
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 16,
+          runSpacing: 2,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            FilterChip(
-              key: const Key('for-you-filter'),
-              label: const Text('Para ti'),
-              avatar: const Icon(Icons.person_outline_rounded, size: 16),
-              selected: forYou,
-              onSelected: (value) => setState(() {
-                forYou = value;
-                if (value) sort = 'match';
-              }),
-            ),
-            TextButton.icon(
-              key: const Key('save-search'),
-              onPressed: saved
-                  ? null
-                  : () {
-                      store.saveSearch(currentSearch);
-                      showToast(
-                        context,
-                        'Búsqueda guardada. La encontrar?s en Guardados.',
-                      );
-                    },
-              icon: Icon(
-                saved
-                    ? Icons.bookmark_added_outlined
-                    : Icons.bookmark_add_outlined,
-                size: 17,
-              ),
-              label: Text(saved ? 'Búsqueda guardada' : 'Guardar búsqueda'),
-            ),
-          ],
-        ),
-        if (forYou)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Según tu perfil · ${store.profile.district}',
-                    style: const TextStyle(fontSize: 12, color: Palette.muted),
-                  ),
-                ),
-                TextButton(onPressed: _profile, child: const Text('Ajustar')),
-              ],
-            ),
-          ),
-        const SizedBox(height: 22),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${jobs.length} trabajos',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            Text(
+              '${jobs.length} ${jobs.length == 1 ? 'trabajo' : 'trabajos'}',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
             PopupMenuButton<String>(
               initialValue: sort,
@@ -589,27 +663,31 @@ class _PlansolShellState extends State<PlansolShell> {
                 PopupMenuItem(value: 'high', child: Text('Mayor presupuesto')),
                 PopupMenuItem(value: 'low', child: Text('Menor presupuesto')),
               ],
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      switch (sort) {
-                        'match' => 'Para tu perfil',
-                        'high' => 'Mayor monto',
-                        'low' => 'Menor monto',
-                        _ => 'Recientes',
-                      },
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Palette.muted,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 190),
+                      child: Text(
+                        switch (sort) {
+                          'match' => 'Mejor coincidencia',
+                          'high' => 'Mayor monto',
+                          'low' => 'Menor monto',
+                          _ => 'Más recientes',
+                        },
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Palette.muted,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 5),
                     const Icon(
                       Icons.unfold_more_rounded,
-                      size: 16,
+                      size: 18,
                       color: Palette.muted,
                     ),
                   ],
@@ -618,15 +696,25 @@ class _PlansolShellState extends State<PlansolShell> {
             ),
           ],
         ),
-        const SizedBox(height: 6),
-        if (jobs.isEmpty)
+        const SizedBox(height: 4),
+        if (store.jobs.isEmpty)
+          EmptyState(
+            icon: Icons.work_outline_rounded,
+            title: 'Todavía no hay trabajos',
+            message: 'Publica el primer trabajo de tu comunidad.',
+            action: FilledButton(
+              onPressed: publish,
+              child: const Text('Publicar un trabajo'),
+            ),
+          )
+        else if (jobs.isEmpty)
           EmptyState(
             icon: Icons.search_off_rounded,
             title: 'Sin coincidencias',
-            message: 'Prueba otra palabra o amplía los filtros.',
+            message: 'Ningún trabajo coincide con esta búsqueda. Cambia una palabra o quita un filtro.',
             action: OutlinedButton(
               onPressed: () => _restoreSearch(const JobSearch()),
-              child: const Text('Ver todos los trabajos'),
+              child: const Text('Limpiar búsqueda y filtros'),
             ),
           )
         else
@@ -670,10 +758,10 @@ class _PlansolShellState extends State<PlansolShell> {
               ),
             JobCard(
               job: job,
+              hasDraft: store.applicationDraftFor(job) != null,
               saved: store.savedIds.contains(job.id),
               onSave: () => store.toggleSaved(job),
-              onOpen: () =>
-                  openSheet(context, JobDetails(job: job, store: store)),
+              onOpen: () => _openJob(job),
             ),
           ],
         ],
@@ -924,10 +1012,7 @@ class _PlansolShellState extends State<PlansolShell> {
                 ),
               if (withdrawn)
                 TextButton(
-                  onPressed: () => openSheet(
-                    context,
-                    JobDetails(job: application.job, store: store),
-                  ),
+                  onPressed: () => _openJob(application.job),
                   child: const Text('Volver a postular'),
                 ),
               if (!proposed && !withdrawn)
@@ -1060,7 +1145,8 @@ class _PlansolShellState extends State<PlansolShell> {
                         Text(
                           'Con ${agreement.job.owner} · ${agreement.when}',
                           style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
                             color: Palette.muted,
                           ),
                         ),
