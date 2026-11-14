@@ -1,0 +1,35 @@
+{
+    "name": "Plansol · Buenas manos, buenos acuerdos",
+    "short_name": "Plansol",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#F8F7F2",
+    "theme_color": "#263E32",
+    "description": "Trabajos cerca de ti. Buenas manos, buenos acuerdos.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

@@ -1,0 +1,69 @@
+# Plansol
+
+App Android en desarrollo, hecha con Flutter, para conectar a quienes necesitan una mano con quienes pueden hacer el trabajo. Interfaz en español, con ejemplos de Barranco, Miraflores y Surco y presupuestos en soles.
+
+## Ejecutar
+
+Requiere Flutter 3.47 o posterior y Dart 3.13.5 o posterior.
+
+```sh
+flutter pub get
+flutter devices
+flutter run -d <id-del-dispositivo-android>
+```
+
+Conecta un teléfono con depuración USB habilitada y autoriza el equipo desde el teléfono, o inicia un emulador desde Android Studio. Para crear un APK de desarrollo para un teléfono ARM64:
+
+```sh
+flutter build apk --debug --target-platform android-arm64
+```
+
+El APK se genera en `build/app/outputs/flutter-apk/app-debug.apk`. Android es la plataforma principal; la vista web queda como apoyo para revisar el diseño.
+
+## Publicar por pantallas
+
+**Necesito una mano** abre un flujo a pantalla completa con cinco rutas:
+
+1. **Categoría:** elegir el tipo de trabajo.
+2. **Descripción:** título y detalles del trabajo.
+3. **Lugar y fecha:** zona de Lima, distrito, dirección escrita por quien publica y disponibilidad opcional.
+4. **Presupuesto:** monto y materiales o herramientas opcionales.
+5. **Revisión:** resumen con acceso directo para editar cada sección y confirmar la publicación.
+
+El botón Atrás de Android y la flecha de navegación regresan una pantalla sin borrar el borrador. Editar desde la revisión vuelve al resumen al guardar. Cada paso valida sus campos y el trabajo solo se crea tras la confirmación final. El botón Continuar permanece sobre el teclado. Salir del flujo descarta este borrador en memoria.
+
+## Ubicación y contacto
+
+La ubicación se selecciona manualmente. El catálogo local contiene los 43 distritos de la provincia de Lima, agrupados en Lima Centro, Norte, Este y Sur; Callao no forma parte de este catálogo. Cambiar de zona limpia la selección de distrito para evitar combinaciones incorrectas. El mismo catálogo se utiliza al publicar, elegir la comunidad y filtrar los trabajos. Se reconocen nombres comunes como Surco y Cercado de Lima.
+
+La dirección es obligatoria al publicar, se escribe libremente y se muestra en la revisión y los detalles del trabajo. Las publicaciones iniciales no incluyen direcciones inventadas. No se obtiene una dirección por GPS ni se calcula distancia real.
+
+Para postular, se requiere un celular peruano de nueve dígitos que empiece por 9; también se acepta el prefijo +51 y formatos con espacios o guiones. El correo es opcional y se valida únicamente si se completa. El contacto queda adjunto a la propuesta y se puede revisar y copiar desde **Mi actividad**. Sigue siendo información local del prototipo, sin envío de llamadas, SMS ni correos.
+
+Fuentes del catálogo: [INEI: 43 distritos de Lima](https://www.gob.pe/institucion/inei/noticias/1092367-lima-supera-los-10-millones-400-mil-habitantes) y [MML: áreas interdistritales en PLANEFA 2025](https://sinia.minam.gob.pe/sites/default/files/archivos/public/docs/PLANEFA%202025.pdf). La agrupación de esta app sigue las áreas municipales: Centro (16), Norte (8), Este (8) y Sur (11).
+
+## Recorridos del prototipo
+
+- Explorar, buscar sin distinguir tildes, filtrar por categoría, zona, distrito y presupuesto y ordenar trabajos.
+- Abrir los detalles, guardar trabajos y enviar una propuesta con monto, presentación, teléfono obligatorio y correo opcional. Se evita postular dos veces al mismo trabajo.
+- Publicar un trabajo siguiendo las cinco pantallas y encontrarlo en **Mi actividad → Mis publicaciones**.
+- Desde **Mi actividad → Mis propuestas**, proponer un acuerdo con alcance, monto y fecha. Permanece pendiente de la aceptación de la otra persona.
+- En **Mis acuerdos**, revisar el ejemplo de Jorge, aceptarlo y marcarlo como completado con confirmación.
+
+## Diseño
+
+Papel arena, verde bosque, oliva, terracota y amarillo sol; títulos Lora y textos DM Sans incluidos localmente con sus licencias OFL. Navegación inferior en Android, transiciones entre pantallas e indicador de progreso al publicar. Ilustración y marca hechas con widgets y dibujo vectorial de Flutter.
+
+## Alcance
+
+Los perfiles, trabajos y acuerdos iniciales son ficticios. El estado vive en memoria y se reinicia al recargar o cerrar la app. Las acciones no contactan a personas reales. No hay servidor, autenticación, mensajería, GPS ni procesamiento de pagos. Las nuevas publicaciones no reciben postulaciones automáticas; las propuestas de acuerdo propias no simulan la aceptación de la otra parte.
+
+## Verificación
+
+```sh
+flutter analyze
+flutter test
+flutter build apk --debug --target-platform android-arm64
+```
+
+El código se organiza en `lib/app.dart` (navegación principal), `lib/publishing/` (rutas y borrador de publicación), `lib/location/` (catálogo de Lima y selector compartido), `lib/sheets.dart` (detalles y propuestas), `lib/widgets.dart` (componentes), `lib/store.dart` (estado de la demo), `lib/models.dart`, `lib/validators.dart` y `lib/theme.dart`.
