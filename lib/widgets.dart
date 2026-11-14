@@ -134,12 +134,14 @@ class Pill extends StatelessWidget {
           Icon(icon, size: 13, color: foreground),
           const SizedBox(width: 5),
         ],
-        Text(
-          text,
-          style: TextStyle(
-            fontSize: 10.5,
-            fontWeight: FontWeight.w600,
-            color: foreground,
+        Flexible(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              color: foreground,
+            ),
           ),
         ),
       ],
@@ -472,11 +474,15 @@ class _JobCardState extends State<JobCard> {
                         color: Palette.muted,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        job.location,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Palette.muted,
+                      Flexible(
+                        child: Text(
+                          job.location,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Palette.muted,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),

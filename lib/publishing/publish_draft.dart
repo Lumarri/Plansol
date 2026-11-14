@@ -72,7 +72,7 @@ class PublishDraft extends ChangeNotifier {
     return null;
   }
 
-  Job toJob() {
+  Job toJob({String initials = 'AL'}) {
     if (firstInvalidStep != null) {
       throw StateError('The publishing draft is incomplete.');
     }
@@ -85,7 +85,7 @@ class PublishDraft extends ChangeNotifier {
       location: location!,
       address: address.text.trim(),
       owner: 'Tú',
-      initials: 'AL',
+      initials: initials,
       color: Palette.sage,
       isMine: true,
       when: when.text.trim().isEmpty ? 'A coordinar' : when.text.trim(),

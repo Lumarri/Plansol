@@ -3,8 +3,12 @@ import 'package:flutter/material.dart';
 import 'models.dart';
 import 'location/lima_locations.dart';
 import 'validators.dart';
+import 'career/worker_profile.dart';
+import 'search/job_search.dart';
 
 class PlansolStore extends ChangeNotifier {
+  WorkerProfile profile = WorkerProfile();
+  final List<SavedJobSearch> savedSearches = [];
   String location = 'Barranco, Lima';
   final Set<String> savedIds = {};
   final List<Application> applications = [];
@@ -126,7 +130,80 @@ class PlansolStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool hasApplied(Job job) => applications.any((a) => a.job.id == job.id);
+  bool hasApplied(Job job) =>
+      applications.any((a) => a.job.id == job.id && a.withdrawnAt == null);
+
+  bool updateProfile(WorkerProfile value) {
+    if (value.name.trim().length < 2 ||
+        value.name.length > 60 ||
+        value.headline.length > 100 ||
+        value.about.length > 600 ||
+        value.experience.length > 800 ||
+        value.skills.length > 10 ||
+        value.skills.any(
+          (skill) => skill.trim().length < 2 || skill.length > 40,
+        ) ||
+        value.specialties.contains(Category.all) ||
+        LimaLocations.find(value.district) == null ||
+        (value.phone.isNotEmpty && validatePhone(value.phone) != null) ||
+        validateEmail(value.email) != null) {
+      return false;
+    }
+    profile = value;
+    notifyListeners();
+    return true;
+  }
+
+  bool saveSearch(JobSearch criteria) {
+    if (savedSearches.any(
+      (saved) => saved.criteria.signature == criteria.signature,
+    )) {
+      return false;
+    }
+    savedSearches.insert(
+      0,
+      SavedJobSearch(
+        id: 'search-${DateTime.now().microsecondsSinceEpoch}',
+        criteria: criteria,
+      ),
+    );
+    notifyListeners();
+    return true;
+  }
+
+  void removeSearch(SavedJobSearch search) {
+    savedSearches.remove(search);
+    notifyListeners();
+  }
+
+  Agreement? agreementFor(Application application) {
+    if (application.withdrawnAt != null) return null;
+    for (final agreement in agreements) {
+      if (agreement.applicationId == application.id) return agreement;
+    }
+    return null;
+  }
+
+  ApplicationStage stageOf(Application application) {
+    if (application.withdrawnAt != null) return ApplicationStage.withdrawn;
+    return switch (agreementFor(application)?.status) {
+      AgreementStatus.pending => ApplicationStage.agreement,
+      AgreementStatus.active => ApplicationStage.accepted,
+      AgreementStatus.done => ApplicationStage.completed,
+      null => ApplicationStage.submitted,
+    };
+  }
+
+  bool withdrawApplication(Application application) {
+    if (!applications.contains(application) ||
+        application.withdrawnAt != null ||
+        agreementFor(application) != null) {
+      return false;
+    }
+    application.withdrawnAt = DateTime.now();
+    notifyListeners();
+    return true;
+  }
 
   bool apply(
     Job job,
@@ -136,7 +213,12 @@ class PlansolStore extends ChangeNotifier {
     String? email,
   }) {
     if (hasApplied(job) || job.isMine) return false;
-    if (validatePhone(phone) != null || validateEmail(email) != null) {
+    if (amount < 1 ||
+        amount > 100000 ||
+        message.trim().length < 15 ||
+        message.trim().length > 600 ||
+        validatePhone(phone) != null ||
+        validateEmail(email) != null) {
       return false;
     }
     applications.insert(
@@ -147,6 +229,14 @@ class PlansolStore extends ChangeNotifier {
         message: message,
         phone: normalizePhone(phone),
         email: email == null || email.trim().isEmpty ? null : email.trim(),
+        profileName: profile.name,
+        profileHeadline: profile.headline,
+        profileExperience: profile.experience,
+        profileAbout: profile.about,
+        skills: {
+          ...profile.specialties.map((category) => category.label),
+          ...profile.skills,
+        },
       ),
     );
     notifyListeners();
@@ -168,18 +258,26 @@ class PlansolStore extends ChangeNotifier {
   void advanceAgreement(Agreement agreement) {
     if (agreement.status == AgreementStatus.pending && !agreement.sentByMe) {
       agreement.status = AgreementStatus.active;
+      agreement.acceptedAt = DateTime.now();
     } else if (agreement.status == AgreementStatus.active) {
       agreement.status = AgreementStatus.done;
+      agreement.completedAt = DateTime.now();
     }
     notifyListeners();
   }
 
   void proposeAgreement(Job job, int amount, String scope, String when) {
+    if (!hasApplied(job)) return;
+    final application = applications.firstWhere(
+      (a) => a.job.id == job.id && a.withdrawnAt == null,
+    );
+    if (agreementFor(application) != null) return;
     agreements.insert(
       0,
       Agreement(
         id: 'agreement-${DateTime.now().microsecondsSinceEpoch}',
         job: job,
+        applicationId: application.id,
         amount: amount,
         scope: scope,
         when: when,

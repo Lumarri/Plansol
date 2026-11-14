@@ -75,6 +75,13 @@ class _JobDetailsState extends State<JobDetails> {
   late final amount = TextEditingController(text: '${widget.job.amount}');
   bool proposing = false;
   @override
+  void initState() {
+    super.initState();
+    phone.text = widget.store.profile.phone;
+    email.text = widget.store.profile.email;
+  }
+
+  @override
   void dispose() {
     message.dispose();
     amount.dispose();
@@ -231,6 +238,11 @@ class _JobDetailsState extends State<JobDetails> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Hagamos una propuesta', style: editorial(24)),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Se adjuntará tu perfil de ${widget.store.profile.name}. Revisa tu presentación y contacto antes de enviar.',
+                    style: const TextStyle(fontSize: 12, color: Palette.olive),
+                  ),
                   const SizedBox(height: 16),
                   TextFormField(
                     key: const Key('application-amount'),

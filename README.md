@@ -50,6 +50,19 @@ Fuentes del catálogo: [INEI: 43 distritos de Lima](https://www.gob.pe/instituci
 - Desde **Mi actividad → Mis propuestas**, proponer un acuerdo con alcance, monto y fecha. Permanece pendiente de la aceptación de la otra persona.
 - En **Mis acuerdos**, revisar el ejemplo de Jorge, aceptarlo y marcarlo como completado con confirmación.
 
+## Perfil y búsqueda laboral
+
+- **Mi perfil laboral:** el avatar de la cabecera abre una pantalla para revisar y editar nombre, presentación, experiencia, oficios, hasta diez habilidades, distrito, disponibilidad y contacto opcional. No requiere cargar un CV. El botón Guardar se mantiene visible sobre el teclado.
+- **Para ti:** recomienda trabajos según oficios, coincidencias de habilidades en el anuncio y distrito del perfil. Cada resultado explica sus coincidencias; no usa IA, distancias ni porcentajes de compatibilidad. Puedes ordenar por mejor coincidencia.
+- **Filtros adicionales:** presupuesto mínimo y máximo, solo trabajos para hoy y ocultar trabajos donde ya postulaste. La búsqueda combina palabras sin distinguir tildes.
+- **Búsquedas guardadas:** conserva consulta, categoría, zona, distrito, rango de presupuesto, filtros y orden. Se pueden abrir y eliminar desde Guardados. Los resultados se recalculan con los trabajos de la sesión; no hay alertas push ni por correo.
+- **Postulación con perfil:** completa el teléfono y correo guardados para que puedas revisarlos y editarlos. Al enviar se conserva una copia de tu perfil de ese momento; editarlo después no cambia las propuestas anteriores.
+- **Seguimiento:** Mi actividad permite filtrar por estado, ver el recorrido y retirar una propuesta con confirmación mientras no tenga acuerdo. Una propuesta retirada permanece en el historial y permite volver a postular. Los estados de acuerdo solo cambian con acciones sobre el acuerdo vinculado; no se simula que un empleador haya leído o aceptado una propuesta.
+
+Referencias funcionales: [LinkedIn: recomendaciones por perfil y preferencias](https://www.linkedin.com/help/linkedin/answer/a512279/) e [Indeed: gestión de postulaciones](https://www.indeed.com/help/job-seekers/articles/4412589551757-my-jobs-managing-applied-jobs). Se conserva la identidad visual y el enfoque de trabajos locales de Plansol, sin integración con esas plataformas.
+
+<img src="docs/profile-mobile.png" width="280" alt="Perfil laboral de ejemplo en Android"> <img src="docs/saved-searches-mobile.png" width="280" alt="Búsquedas y trabajos guardados en Android">
+
 ## Diseño
 
 Papel arena, verde bosque, oliva, terracota y amarillo sol; títulos Lora y textos DM Sans incluidos localmente con sus licencias OFL. Navegación inferior en Android, transiciones entre pantallas e indicador de progreso al publicar. Ilustración y marca hechas con widgets y dibujo vectorial de Flutter.
@@ -66,4 +79,4 @@ flutter test
 flutter build apk --debug --target-platform android-arm64
 ```
 
-El código se organiza en `lib/app.dart` (navegación principal), `lib/publishing/` (rutas y borrador de publicación), `lib/location/` (catálogo de Lima y selector compartido), `lib/sheets.dart` (detalles y propuestas), `lib/widgets.dart` (componentes), `lib/store.dart` (estado de la demo), `lib/models.dart`, `lib/validators.dart` y `lib/theme.dart`.
+El código se organiza en `lib/app.dart` (navegación principal), `lib/publishing/` (rutas y borrador de publicación), `lib/location/` (catálogo de Lima y selector compartido), `lib/career/` (perfil y seguimiento), `lib/search/` (criterios guardables y coincidencias), `lib/sheets.dart` (detalles y propuestas), `lib/widgets.dart` (componentes), `lib/store.dart` (estado de la demo), `lib/models.dart`, `lib/validators.dart` y `lib/theme.dart`.

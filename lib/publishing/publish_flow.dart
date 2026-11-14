@@ -65,7 +65,7 @@ class _PublishFlowState extends State<PublishFlow> {
       return;
     }
     submitted = true;
-    widget.store.publish(draft.toJob());
+    widget.store.publish(draft.toJob(initials: widget.store.profile.initials));
     Navigator.of(context).pop(true);
   }
 

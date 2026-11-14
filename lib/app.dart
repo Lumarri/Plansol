@@ -8,6 +8,9 @@ import 'sheets.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'career/profile_page.dart';
+import 'career/application_tracking.dart';
+import 'search/job_search.dart';
 
 class PlansolShell extends StatefulWidget {
   const PlansolShell({super.key, required this.store});
@@ -26,6 +29,9 @@ class _PlansolShellState extends State<PlansolShell> {
   LimaZone? zone;
   String sort = 'recent';
   int maxBudget = 100000;
+  int minBudget = 0;
+  bool urgentOnly = false, excludeApplied = false, forYou = false;
+  ApplicationStage? applicationFilter;
   AgreementStatus? agreementFilter;
   PlansolStore get store => widget.store;
 
@@ -59,40 +65,38 @@ class _PlansolShellState extends State<PlansolShell> {
     }
   }
 
-  String normalize(String value) {
-    var result = value.toLowerCase();
-    const accents = {
-      'á': 'a',
-      'é': 'e',
-      'í': 'i',
-      'ó': 'o',
-      'ú': 'u',
-      'ü': 'u',
-    };
-    for (final entry in accents.entries) {
-      result = result.replaceAll(entry.key, entry.value);
-    }
-    return result;
-  }
+  JobSearch get currentSearch => JobSearch(
+    query: search.text.trim(),
+    category: category,
+    zone: zone,
+    district: district,
+    minAmount: minBudget,
+    maxAmount: maxBudget,
+    urgentOnly: urgentOnly,
+    excludeApplied: excludeApplied,
+    forYou: forYou,
+    sort: sort,
+  );
 
-  List<Job> get filteredJobs {
-    final query = normalize(search.text.trim());
-    final result = store.jobs
-        .where(
-          (job) =>
-              (category == Category.all || job.category == category) &&
-              (zone == null || job.zone == zone) &&
-              (district == null || job.location == district) &&
-              job.amount <= maxBudget &&
-              (query.isEmpty ||
-                  normalize(
-                    '${job.title} ${job.description} ${job.category.label} ${job.location} ${job.zone?.label ?? ''}',
-                  ).contains(query)),
-        )
-        .toList();
-    if (sort == 'high') result.sort((a, b) => b.amount.compareTo(a.amount));
-    if (sort == 'low') result.sort((a, b) => a.amount.compareTo(b.amount));
-    return result;
+  List<Job> get filteredJobs =>
+      currentSearch.results(store.jobs, store.profile, store.hasApplied);
+
+  void _restoreSearch(JobSearch criteria) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      search.text = criteria.query;
+      category = criteria.category;
+      zone = criteria.zone;
+      district = criteria.district;
+      minBudget = criteria.minAmount;
+      maxBudget = criteria.maxAmount;
+      urgentOnly = criteria.urgentOnly;
+      excludeApplied = criteria.excludeApplied;
+      forYou = criteria.forYou;
+      sort = criteria.sort;
+      page = 0;
+    });
+    if (scroll.hasClients) scroll.jumpTo(0);
   }
 
   @override
@@ -217,6 +221,11 @@ class _PlansolShellState extends State<PlansolShell> {
                   .length,
             ),
             _navItem(3, 'Guardados', Icons.bookmark_border_rounded),
+            TextButton.icon(
+              onPressed: _profile,
+              icon: const Icon(Icons.person_outline_rounded, size: 20),
+              label: const Text('Mi perfil laboral'),
+            ),
             const Spacer(),
             if (MediaQuery.sizeOf(context).height >= 740)
               Container(
@@ -272,7 +281,7 @@ class _PlansolShellState extends State<PlansolShell> {
                 Icon(Icons.circle, size: 6, color: Palette.clay),
                 SizedBox(width: 7),
                 Text(
-                  'PROTOTIPO · V.01',
+                  'PROTOTIPO · V.02',
                   style: TextStyle(
                     fontSize: 9,
                     color: Palette.muted,
@@ -343,7 +352,7 @@ class _PlansolShellState extends State<PlansolShell> {
       );
 
   Widget _toolbar(bool desktop) => Container(
-    padding: EdgeInsets.symmetric(horizontal: desktop ? 32 : 18),
+    padding: EdgeInsets.symmetric(horizontal: desktop ? 32 : 12),
     decoration: const BoxDecoration(
       color: Palette.white,
       border: Border(bottom: BorderSide(color: Palette.line)),
@@ -357,17 +366,23 @@ class _PlansolShellState extends State<PlansolShell> {
             if (!desktop)
               const Brand(small: true)
             else ...[
-              const Icon(
-                Icons.wb_sunny_outlined,
-                size: 18,
-                color: Palette.olive,
-              ),
-              const SizedBox(width: 9),
-              const Text(
-                'Qué bueno verte, Alex',
-                style: TextStyle(fontSize: 13),
-              ),
-              const SizedBox(width: 26),
+              if (MediaQuery.sizeOf(context).width >= 1280) ...[
+                const Icon(
+                  Icons.wb_sunny_outlined,
+                  size: 18,
+                  color: Palette.olive,
+                ),
+                const SizedBox(width: 9),
+                Flexible(
+                  child: Text(
+                    'Qué bueno verte, ${store.profile.name.split(' ').first}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ),
+                const SizedBox(width: 26),
+              ],
               TextButton.icon(
                 onPressed: _chooseLocation,
                 icon: const Icon(Icons.location_on_outlined, size: 16),
@@ -411,20 +426,23 @@ class _PlansolShellState extends State<PlansolShell> {
                 child: const Icon(Icons.notifications_none_rounded, size: 23),
               ),
             ),
-            if (desktop) ...[
-              const SizedBox(width: 15),
-              const SizedBox(height: 26, child: VerticalDivider()),
-              const SizedBox(width: 15),
-              InkWell(
+            const SizedBox(width: 5),
+            Tooltip(
+              message: 'Mi perfil',
+              child: InkWell(
+                key: const Key('open-profile'),
                 onTap: _profile,
                 borderRadius: BorderRadius.circular(30),
-                child: const PersonAvatar(
-                  initials: 'AL',
-                  color: Color(0xFFE9D6BD),
-                  size: 37,
+                child: Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: PersonAvatar(
+                    initials: store.profile.initials,
+                    color: const Color(0xFFE9D6BD),
+                    size: 34,
+                  ),
                 ),
               ),
-            ],
+            ),
           ],
         ),
       ),
@@ -540,7 +558,10 @@ class _PlansolShellState extends State<PlansolShell> {
                                   isLabelVisible:
                                       zone != null ||
                                       district != null ||
-                                      maxBudget != 100000,
+                                      maxBudget != 100000 ||
+                                      minBudget > 0 ||
+                                      urgentOnly ||
+                                      excludeApplied,
                                   backgroundColor: Palette.clay,
                                   child: const Icon(
                                     Icons.tune_rounded,
@@ -613,7 +634,72 @@ class _PlansolShellState extends State<PlansolShell> {
                             .toList(),
                       ),
                     ),
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        FilterChip(
+                          key: const Key('for-you-filter'),
+                          avatar: const Icon(
+                            Icons.auto_awesome_outlined,
+                            size: 17,
+                          ),
+                          label: const Text('Para ti'),
+                          selected: forYou,
+                          onSelected: (value) => setState(() {
+                            forYou = value;
+                            if (value) sort = 'match';
+                          }),
+                        ),
+                        TextButton.icon(
+                          key: const Key('save-search'),
+                          onPressed:
+                              store.savedSearches.any(
+                                (saved) =>
+                                    saved.criteria.signature ==
+                                    currentSearch.signature,
+                              )
+                              ? null
+                              : () {
+                                  store.saveSearch(currentSearch);
+                                  showToast(
+                                    context,
+                                    'Búsqueda guardada. La encontrarás en Guardados.',
+                                  );
+                                },
+                          icon: const Icon(
+                            Icons.bookmark_add_outlined,
+                            size: 17,
+                          ),
+                          label: Text(
+                            store.savedSearches.any(
+                                  (saved) =>
+                                      saved.criteria.signature ==
+                                      currentSearch.signature,
+                                )
+                                ? 'Búsqueda guardada'
+                                : 'Guardar búsqueda',
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (forYou) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        'Según tus oficios, habilidades y distrito (${store.profile.district}).',
+                        style: const TextStyle(
+                          color: Palette.olive,
+                          fontSize: 12,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _profile,
+                        child: const Text('Ajustar mi perfil'),
+                      ),
+                    ],
+                    const SizedBox(height: 22),
                     Row(
                       children: [
                         Expanded(
@@ -632,6 +718,10 @@ class _PlansolShellState extends State<PlansolShell> {
                               child: Text('Más recientes'),
                             ),
                             PopupMenuItem(
+                              value: 'match',
+                              child: Text('Mejor coincidencia'),
+                            ),
+                            PopupMenuItem(
                               value: 'high',
                               child: Text('Mayor presupuesto'),
                             ),
@@ -645,7 +735,9 @@ class _PlansolShellState extends State<PlansolShell> {
                             child: Row(
                               children: [
                                 Text(
-                                  sort == 'recent'
+                                  sort == 'match'
+                                      ? 'Para tu perfil'
+                                      : sort == 'recent'
                                       ? 'Recientes'
                                       : sort == 'high'
                                       ? 'Mayor monto'
@@ -688,6 +780,10 @@ class _PlansolShellState extends State<PlansolShell> {
                             district = null;
                             zone = null;
                             maxBudget = 100000;
+                            minBudget = 0;
+                            urgentOnly = false;
+                            excludeApplied = false;
+                            forYou = false;
                           }),
                           child: const Text('Ver todos los trabajos'),
                         ),
@@ -742,12 +838,33 @@ class _PlansolShellState extends State<PlansolShell> {
             .map(
               (job) => SizedBox(
                 width: width,
-                child: JobCard(
-                  job: job,
-                  saved: store.savedIds.contains(job.id),
-                  onSave: () => store.toggleSaved(job),
-                  onOpen: () =>
-                      openSheet(context, JobDetails(job: job, store: store)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (page == 0 &&
+                        forYou &&
+                        jobMatchReasons(job, store.profile).isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8, bottom: 8),
+                        child: Text(
+                          jobMatchReasons(job, store.profile).join(' · '),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Palette.olive,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    JobCard(
+                      job: job,
+                      saved: store.savedIds.contains(job.id),
+                      onSave: () => store.toggleSaved(job),
+                      onOpen: () => openSheet(
+                        context,
+                        JobDetails(job: job, store: store),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             )
@@ -916,6 +1033,13 @@ class _PlansolShellState extends State<PlansolShell> {
 
   Widget _activity() {
     final published = store.jobs.where((job) => job.isMine).toList();
+    final applications = store.applications
+        .where(
+          (application) =>
+              applicationFilter == null ||
+              store.stageOf(application) == applicationFilter,
+        )
+        .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -940,6 +1064,33 @@ class _PlansolShellState extends State<PlansolShell> {
           ],
         ),
         const SizedBox(height: 24),
+        if (activityTab == 0 && store.applications.isNotEmpty) ...[
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                ChoiceChip(
+                  label: const Text('Todas'),
+                  selected: applicationFilter == null,
+                  onSelected: (_) => setState(() => applicationFilter = null),
+                ),
+                ...ApplicationStage.values.map(
+                  (stage) => Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: ChoiceChip(
+                      key: Key('application-filter-${stage.name}'),
+                      label: Text(stage.label),
+                      selected: applicationFilter == stage,
+                      onSelected: (_) =>
+                          setState(() => applicationFilter = stage),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
         if (activityTab == 1)
           if (published.isEmpty)
             EmptyState(
@@ -963,18 +1114,22 @@ class _PlansolShellState extends State<PlansolShell> {
               child: const Text('Explorar trabajos'),
             ),
           )
+        else if (applications.isEmpty)
+          const EmptyState(
+            icon: Icons.filter_list_off_rounded,
+            title: 'Sin propuestas en este estado',
+            message: 'Elige otro estado para revisar tus propuestas.',
+          )
         else
-          ...store.applications.map(
-            (application) => _applicationCard(application),
-          ),
+          ...applications.map((application) => _applicationCard(application)),
       ],
     );
   }
 
   Widget _applicationCard(Application application) {
-    final proposed = store.agreements.any(
-      (a) => a.job.id == application.job.id,
-    );
+    final proposed = store.agreementFor(application) != null;
+    final stage = store.stageOf(application);
+    final withdrawn = stage == ApplicationStage.withdrawn;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(22),
@@ -986,7 +1141,16 @@ class _PlansolShellState extends State<PlansolShell> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Pill('Propuesta enviada', icon: Icons.send_outlined),
+          Pill(
+            stage.label,
+            icon: withdrawn ? Icons.undo_rounded : Icons.send_outlined,
+            color: withdrawn ? Palette.peach : Palette.sage,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Enviada el ${shortDate(application.submittedAt)}',
+            style: const TextStyle(fontSize: 11, color: Palette.muted),
+          ),
           const SizedBox(height: 14),
           Text(
             application.job.title,
@@ -1024,27 +1188,90 @@ class _PlansolShellState extends State<PlansolShell> {
                 'Tu propuesta: S/ ${application.amount}',
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
-              OutlinedButton(
-                onPressed: proposed
-                    ? () => navigate(2)
-                    : () async {
-                        final sent = await openSheet<bool>(
-                          context,
-                          ProposeAgreementSheet(
-                            application: application,
-                            store: store,
-                          ),
-                        );
-                        if (sent == true && mounted) {
-                          navigate(2);
-                          showToast(
-                            context,
-                            'Propuesta de acuerdo creada. Pendiente de la otra persona.',
-                          );
-                        }
-                      },
-                child: Text(proposed ? 'Ver acuerdo' : 'Proponer un acuerdo'),
+              OutlinedButton.icon(
+                key: Key('track-${application.id}'),
+                onPressed: () => openSheet(
+                  context,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SheetTitle(
+                        'El camino de tu propuesta.',
+                        eyebrow: 'SEGUIMIENTO',
+                      ),
+                      const SizedBox(height: 24),
+                      ApplicationTracking(
+                        application: application,
+                        store: store,
+                      ),
+                    ],
+                  ),
+                ),
+                icon: const Icon(Icons.timeline_rounded, size: 18),
+                label: const Text('Ver seguimiento'),
               ),
+              if (!withdrawn)
+                OutlinedButton(
+                  onPressed: proposed
+                      ? () => navigate(2)
+                      : () async {
+                          final sent = await openSheet<bool>(
+                            context,
+                            ProposeAgreementSheet(
+                              application: application,
+                              store: store,
+                            ),
+                          );
+                          if (sent == true && mounted) {
+                            navigate(2);
+                            showToast(
+                              context,
+                              'Propuesta de acuerdo creada. Pendiente de la otra persona.',
+                            );
+                          }
+                        },
+                  child: Text(proposed ? 'Ver acuerdo' : 'Proponer un acuerdo'),
+                ),
+              if (withdrawn)
+                TextButton(
+                  onPressed: () => openSheet(
+                    context,
+                    JobDetails(job: application.job, store: store),
+                  ),
+                  child: const Text('Volver a postular'),
+                ),
+              if (!proposed && !withdrawn)
+                TextButton(
+                  key: Key('withdraw-${application.id}'),
+                  onPressed: () async {
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: const Text('¿Retirar esta propuesta?'),
+                        content: const Text(
+                          'Quedará en tu historial como retirada. Podrás volver a postular más adelante.',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context, false),
+                            child: const Text('Conservar'),
+                          ),
+                          FilledButton(
+                            key: const Key('confirm-withdraw'),
+                            onPressed: () => Navigator.pop(context, true),
+                            child: const Text('Retirar propuesta'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirmed == true &&
+                        mounted &&
+                        store.withdrawApplication(application)) {
+                      showToast(context, 'Propuesta retirada.');
+                    }
+                  },
+                  child: const Text('Retirar propuesta'),
+                ),
             ],
           ),
         ],
@@ -1194,9 +1421,89 @@ class _PlansolShellState extends State<PlansolShell> {
       children: [
         const SectionHeading(
           'Buenas ideas para después.',
-          subtitle: 'Los trabajos que te interesan, siempre a mano.',
+          subtitle: 'Tus trabajos favoritos y búsquedas, siempre a mano.',
         ),
         const SizedBox(height: 26),
+        Text('Búsquedas guardadas', style: editorial(23)),
+        const SizedBox(height: 12),
+        if (store.savedSearches.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Palette.sage,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Text(
+              'Configura tus filtros en Explorar y toca Guardar búsqueda para retomarla desde aquí.',
+              style: TextStyle(color: Palette.olive),
+            ),
+          )
+        else
+          ...store.savedSearches.map((saved) {
+            final count = saved.criteria
+                .results(store.jobs, store.profile, store.hasApplied)
+                .length;
+            return Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: Palette.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Palette.line),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.only(top: 8),
+                        child: Icon(
+                          Icons.manage_search_rounded,
+                          color: Palette.olive,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            saved.label,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        key: Key('remove-${saved.id}'),
+                        tooltip: 'Eliminar búsqueda',
+                        onPressed: () => store.removeSearch(saved),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          size: 20,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    key: Key('restore-${saved.id}'),
+                    onPressed: () => _restoreSearch(saved.criteria),
+                    icon: const Icon(Icons.arrow_forward_rounded, size: 17),
+                    label: Text('Ver resultados ($count)'),
+                  ),
+                ],
+              ),
+            );
+          }),
+        const SizedBox(height: 10),
+        const Text(
+          'Las búsquedas se actualizan al abrirlas durante esta sesión. No envían notificaciones.',
+          style: TextStyle(color: Palette.muted, fontSize: 11),
+        ),
+        const SizedBox(height: 28),
+        Text('Trabajos guardados', style: editorial(23)),
+        const SizedBox(height: 16),
         if (jobs.isEmpty)
           EmptyState(
             icon: Icons.bookmark_border_rounded,
@@ -1287,7 +1594,10 @@ class _PlansolShellState extends State<PlansolShell> {
   Future<void> _filters() async {
     var draftZone = zone;
     var draftDistrict = district;
-    var draftBudget = maxBudget.clamp(50, 1000);
+    var draftBudget = maxBudget.clamp(0, 1000);
+    var draftMin = minBudget.clamp(0, draftBudget);
+    var draftUrgent = urgentOnly;
+    var draftExclude = excludeApplied;
     final applied = await openSheet<bool>(
       context,
       StatefulBuilder(
@@ -1315,18 +1625,43 @@ class _PlansolShellState extends State<PlansolShell> {
             ),
             const SizedBox(height: 26),
             Text(
-              draftBudget == 1000
-                  ? 'Presupuesto: sin límite'
-                  : 'Presupuesto máximo: S/ $draftBudget',
+              'Desde S/ $draftMin · ${draftBudget == 1000 ? 'sin límite máximo' : 'hasta S/ $draftBudget'}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            Slider(
-              value: draftBudget.toDouble(),
-              min: 50,
+            RangeSlider(
+              key: const Key('budget-range'),
+              values: RangeValues(draftMin.toDouble(), draftBudget.toDouble()),
+              min: 0,
               max: 1000,
-              divisions: 19,
-              label: draftBudget == 1000 ? 'Sin límite' : 'S/ $draftBudget',
-              onChanged: (value) => update(() => draftBudget = value.round()),
+              divisions: 20,
+              labels: RangeLabels(
+                'S/ $draftMin',
+                draftBudget == 1000 ? 'Sin límite' : 'S/ $draftBudget',
+              ),
+              onChanged: (value) => update(() {
+                draftMin = value.start.round();
+                draftBudget = value.end.round();
+              }),
+            ),
+            SwitchListTile.adaptive(
+              key: const Key('filter-urgent'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                'Solo trabajos para hoy',
+                style: TextStyle(fontSize: 14),
+              ),
+              value: draftUrgent,
+              onChanged: (value) => update(() => draftUrgent = value),
+            ),
+            SwitchListTile.adaptive(
+              key: const Key('filter-not-applied'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                'Ocultar donde ya postulé',
+                style: TextStyle(fontSize: 14),
+              ),
+              value: draftExclude,
+              onChanged: (value) => update(() => draftExclude = value),
             ),
             const SizedBox(height: 18),
             Row(
@@ -1337,6 +1672,9 @@ class _PlansolShellState extends State<PlansolShell> {
                       zone = null;
                       district = null;
                       maxBudget = 100000;
+                      minBudget = 0;
+                      urgentOnly = false;
+                      excludeApplied = false;
                     });
                     Navigator.pop(context, false);
                   },
@@ -1359,6 +1697,9 @@ class _PlansolShellState extends State<PlansolShell> {
         zone = draftZone;
         district = draftDistrict;
         maxBudget = draftBudget == 1000 ? 100000 : draftBudget;
+        minBudget = draftMin;
+        urgentOnly = draftUrgent;
+        excludeApplied = draftExclude;
       });
     }
   }
@@ -1456,27 +1797,12 @@ class _PlansolShellState extends State<PlansolShell> {
     ),
   );
 
-  void _profile() => openSheet(
-    context,
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SheetTitle('Hola, Alex.', eyebrow: 'TU PERFIL DE PRUEBA'),
-        const SizedBox(height: 22),
-        const PersonAvatar(initials: 'AL', color: Color(0xFFE9D6BD), size: 70),
-        const SizedBox(height: 18),
-        Text(store.location),
-        const SizedBox(height: 8),
-        const Text(
-          'Una persona con ganas de hacer cosas buenas.',
-          style: TextStyle(color: Palette.muted),
-        ),
-        const SizedBox(height: 22),
-        const Text(
-          'Este perfil de ejemplo permite recorrer el prototipo sin crear una cuenta.',
-          style: TextStyle(fontSize: 12, color: Palette.muted),
-        ),
-      ],
-    ),
-  );
+  Future<void> _profile() async {
+    final showJobs = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => ProfilePage(store: store)));
+    if (showJobs == true && mounted) {
+      _restoreSearch(const JobSearch(forYou: true, sort: 'match'));
+    }
+  }
 }
