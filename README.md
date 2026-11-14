@@ -65,7 +65,11 @@ Referencias funcionales: [LinkedIn: recomendaciones por perfil y preferencias](h
 
 ## Diseño
 
-Papel arena, verde bosque, oliva, terracota y amarillo sol; títulos Lora y textos DM Sans incluidos localmente con sus licencias OFL. Navegación inferior en Android, transiciones entre pantallas e indicador de progreso al publicar. Ilustración y marca hechas con widgets y dibujo vectorial de Flutter.
+Fondo blanco cálido, texto carbón y un acento terracota. Tipografía DM Sans, títulos directos y listas de trabajos con separadores; la búsqueda aparece al abrir la app. Perfil dividido en secciones y publicación mediante cinco pantallas con selección de categorías en filas. La marca conserva un pequeño sol dibujado en Flutter.
+
+Los cambios de sección usan transiciones cortas, guardar un trabajo anima el marcador y la selección de categoría responde con color y confirmación. Se respeta la opción del sistema para reducir las animaciones. En Android hay navegación inferior; la vista amplia incorpora un menú lateral.
+
+<img src="docs/preview-mobile.png" width="280" alt="Inicio de Plansol con búsqueda y lista de trabajos"> <img src="docs/publish-category.png" width="280" alt="Selección de categoría en el flujo de publicación">
 
 ## Alcance
 

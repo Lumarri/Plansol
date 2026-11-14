@@ -67,7 +67,7 @@ void main() {
       tester,
     ) async {
       await loadApp(tester, PlansolStore(), size: size);
-      expect(find.text('Un buen día para hacer equipo.'), findsOneWidget);
+      expect(find.text('Encuentra tu próximo trabajo.'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.drag(
         find.byType(SingleChildScrollView).first,
@@ -105,7 +105,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('search-jobs')), 'zzzzzzzz');
     await tester.pumpAndSettle();
     expect(find.byType(JobCard), findsNothing);
-    expect(find.text('Todavía no hay coincidencias'), findsOneWidget);
+    expect(find.text('Sin coincidencias'), findsOneWidget);
   });
 
   testWidgets('Saved jobs appear in their section and can be removed', (

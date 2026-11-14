@@ -415,7 +415,7 @@ void main() {
       await tester.ensureVisible(find.byKey(Key('track-${application.id}')));
       await tester.tap(find.byKey(Key('track-${application.id}')));
       await tester.pumpAndSettle();
-      expect(find.text('El camino de tu propuesta.'), findsOneWidget);
+      expect(find.text('Seguimiento de propuesta'), findsOneWidget);
       expect(find.text('Propuesta enviada'), findsOneWidget);
       await tester.tap(find.byTooltip('Cerrar'));
       await tester.pumpAndSettle();

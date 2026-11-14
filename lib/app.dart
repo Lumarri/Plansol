@@ -125,9 +125,26 @@ class _PlansolShellState extends State<PlansolShell> {
                         ),
                         child: Center(
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1390),
+                            constraints: const BoxConstraints(maxWidth: 900),
                             child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 220),
+                              duration: motionDuration(context, 200),
+                              transitionBuilder: (child, animation) =>
+                                  FadeTransition(
+                                    opacity: animation,
+                                    child: SlideTransition(
+                                      position:
+                                          Tween<Offset>(
+                                            begin: const Offset(0, .015),
+                                            end: Offset.zero,
+                                          ).animate(
+                                            CurvedAnimation(
+                                              parent: animation,
+                                              curve: Curves.easeOut,
+                                            ),
+                                          ),
+                                      child: child,
+                                    ),
+                                  ),
                               child: KeyedSubtree(
                                 key: ValueKey(page),
                                 child: switch (page) {
@@ -150,10 +167,10 @@ class _PlansolShellState extends State<PlansolShell> {
           bottomNavigationBar: desktop
               ? null
               : NavigationBar(
-                  height: 72,
+                  height: 64,
                   selectedIndex: page,
                   backgroundColor: Palette.white,
-                  indicatorColor: Palette.sage,
+                  indicatorColor: Colors.transparent,
                   onDestinationSelected: navigate,
                   destinations: const [
                     NavigationDestination(
@@ -184,33 +201,25 @@ class _PlansolShellState extends State<PlansolShell> {
   );
 
   Widget _sidebar() => Container(
-    width: 224,
+    width: 208,
     decoration: const BoxDecoration(
       color: Palette.white,
       border: Border(right: BorderSide(color: Palette.line)),
     ),
     child: SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(23, 29, 23, 22),
+        padding: const EdgeInsets.fromLTRB(20, 26, 16, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Brand(),
-            const SizedBox(height: 7),
-            const Padding(
-              padding: EdgeInsets.only(left: 4),
-              child: Text(
-                'Buenas manos, buenos acuerdos.',
-                style: TextStyle(color: Palette.muted, fontSize: 9.5),
-              ),
+            const SizedBox(height: 8),
+            const Text(
+              'Lima, Perú',
+              style: TextStyle(fontSize: 12, color: Palette.muted),
             ),
-            const SizedBox(height: 51),
-            const Padding(
-              padding: EdgeInsets.only(left: 14),
-              child: SmallLabel('TU ESPACIO'),
-            ),
-            const SizedBox(height: 14),
-            _navItem(0, 'Explorar trabajos', Icons.explore_outlined),
+            const SizedBox(height: 40),
+            _navItem(0, 'Explorar trabajos', Icons.search_rounded),
             _navItem(1, 'Mi actividad', Icons.work_outline_rounded),
             _navItem(
               2,
@@ -227,68 +236,14 @@ class _PlansolShellState extends State<PlansolShell> {
               label: const Text('Mi perfil laboral'),
             ),
             const Spacer(),
-            if (MediaQuery.sizeOf(context).height >= 740)
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Palette.paper,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SunMark(size: 30, color: Palette.olive),
-                    const SizedBox(height: 11),
-                    Text(
-                      'Todos tenemos\nalgo que aportar.',
-                      style: editorial(18),
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Tu próximo buen comienzo puede estar muy cerca.',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Palette.muted,
-                        height: 1.7,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    InkWell(
-                      onTap: _howItWorks,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 7),
-                        child: Row(
-                          children: [
-                            Text(
-                              'Conoce Plansol',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            SizedBox(width: 8),
-                            Icon(Icons.arrow_outward_rounded, size: 14),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 22),
-            const Row(
-              children: [
-                Icon(Icons.circle, size: 6, color: Palette.clay),
-                SizedBox(width: 7),
-                Text(
-                  'PROTOTIPO · V.02',
-                  style: TextStyle(
-                    fontSize: 9,
-                    color: Palette.muted,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-              ],
+            TextButton(
+              onPressed: _howItWorks,
+              child: const Text('Cómo funciona'),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Plansol · 0.3',
+              style: TextStyle(fontSize: 11, color: Palette.muted),
             ),
           ],
         ),
@@ -352,56 +307,30 @@ class _PlansolShellState extends State<PlansolShell> {
       );
 
   Widget _toolbar(bool desktop) => Container(
-    padding: EdgeInsets.symmetric(horizontal: desktop ? 32 : 12),
+    padding: EdgeInsets.symmetric(horizontal: desktop ? 32 : 16),
     decoration: const BoxDecoration(
-      color: Palette.white,
+      color: Palette.paper,
       border: Border(bottom: BorderSide(color: Palette.line)),
     ),
     child: SafeArea(
       bottom: false,
       child: SizedBox(
-        height: desktop ? 88 : 76,
+        height: desktop ? 68 : 60,
         child: Row(
           children: [
             if (!desktop)
               const Brand(small: true)
-            else ...[
-              if (MediaQuery.sizeOf(context).width >= 1280) ...[
-                const Icon(
-                  Icons.wb_sunny_outlined,
-                  size: 18,
-                  color: Palette.olive,
-                ),
-                const SizedBox(width: 9),
-                Flexible(
-                  child: Text(
-                    'Qué bueno verte, ${store.profile.name.split(' ').first}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13),
-                  ),
-                ),
-                const SizedBox(width: 26),
-              ],
-              TextButton.icon(
-                onPressed: _chooseLocation,
-                icon: const Icon(Icons.location_on_outlined, size: 16),
-                label: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(store.location, style: const TextStyle(fontSize: 12)),
-                    const SizedBox(width: 5),
-                    const Icon(Icons.keyboard_arrow_down_rounded, size: 16),
-                  ],
-                ),
+            else
+              Text(
+                ['Explorar', 'Mi actividad', 'Acuerdos', 'Guardados'][page],
+                style: const TextStyle(fontSize: 13, color: Palette.muted),
               ),
-            ],
             const Spacer(),
             if (desktop)
               FilledButton.icon(
                 onPressed: publish,
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Publicar un trabajo'),
+                label: const Text('Publicar trabajo'),
               )
             else
               IconButton(
@@ -411,19 +340,19 @@ class _PlansolShellState extends State<PlansolShell> {
                   backgroundColor: Palette.ink,
                   foregroundColor: Palette.white,
                 ),
-                icon: const Icon(Icons.add_rounded),
+                icon: const Icon(Icons.add_rounded, size: 22),
               ),
-            SizedBox(width: desktop ? 17 : 7),
+            const SizedBox(width: 6),
             IconButton(
               onPressed: _notifications,
               tooltip: 'Novedades',
               icon: Badge(
-                smallSize: 6,
+                smallSize: 5,
                 backgroundColor: Palette.clay,
                 isLabelVisible: store.agreements.any(
                   (a) => a.status == AgreementStatus.pending && !a.sentByMe,
                 ),
-                child: const Icon(Icons.notifications_none_rounded, size: 23),
+                child: const Icon(Icons.notifications_none_rounded, size: 22),
               ),
             ),
             const SizedBox(width: 5),
@@ -432,13 +361,13 @@ class _PlansolShellState extends State<PlansolShell> {
               child: InkWell(
                 key: const Key('open-profile'),
                 onTap: _profile,
-                borderRadius: BorderRadius.circular(30),
+                borderRadius: BorderRadius.circular(24),
                 child: Padding(
-                  padding: const EdgeInsets.all(5),
+                  padding: const EdgeInsets.all(6),
                   child: PersonAvatar(
                     initials: store.profile.initials,
-                    color: const Color(0xFFE9D6BD),
-                    size: 34,
+                    color: Palette.sage,
+                    size: 32,
                   ),
                 ),
               ),
@@ -449,546 +378,307 @@ class _PlansolShellState extends State<PlansolShell> {
     ),
   );
 
-  Widget _explore(bool mobile) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      if (mobile) ...[
+  Widget _explore(bool mobile) {
+    final jobs = filteredJobs;
+    final saved = store.savedSearches.any(
+      (item) => item.criteria.signature == currentSearch.signature,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         InkWell(
           onTap: _chooseLocation,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.location_on_outlined,
-                size: 14,
-                color: Palette.olive,
-              ),
-              const SizedBox(width: 5),
-              Text(
-                store.location,
-                style: const TextStyle(fontSize: 11, color: Palette.olive),
-              ),
-              const Icon(Icons.expand_more, size: 16),
-            ],
+          borderRadius: BorderRadius.circular(6),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 7),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.location_on_outlined,
+                  size: 15,
+                  color: Palette.muted,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  store.location,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(width: 3),
+                const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 16,
+                  color: Palette.muted,
+                ),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: 18),
-      ],
-      const SmallLabel('PERSONAS REALES. NUEVAS OPORTUNIDADES.'),
-      const SizedBox(height: 10),
-      Text(
-        'Un buen día para hacer equipo.',
-        style: editorial(mobile ? 31 : 35),
-      ),
-      const SizedBox(height: 8),
-      const Text(
-        'Trabajos de todos los días. Acuerdos que dan tranquilidad.',
-        style: TextStyle(color: Palette.muted, fontSize: 12.5),
-      ),
-      const SizedBox(height: 26),
-      LayoutBuilder(
-        builder: (context, constraints) {
-          final showRail = constraints.maxWidth >= 1080;
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    HeroBanner(
-                      onExplore: () {
-                        searchFocus.requestFocus();
-                        scroll.animateTo(
-                          mobile ? 350 : 310,
-                          duration: const Duration(milliseconds: 350),
-                          curve: Curves.easeOutCubic,
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 27),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            key: const Key('search-jobs'),
-                            controller: search,
-                            focusNode: searchFocus,
-                            onChanged: (_) => setState(() {}),
-                            decoration: InputDecoration(
-                              hintText: mobile
-                                  ? '¿Qué trabajo estás buscando?'
-                                  : 'Busca un trabajo, una habilidad o un distrito...',
-                              prefixIcon: const Icon(
-                                Icons.search_rounded,
-                                color: Palette.muted,
-                                size: 21,
-                              ),
-                              suffixIcon: search.text.isEmpty
-                                  ? null
-                                  : IconButton(
-                                      tooltip: 'Limpiar búsqueda',
-                                      onPressed: () {
-                                        search.clear();
-                                        setState(() {});
-                                      },
-                                      icon: const Icon(
-                                        Icons.close_rounded,
-                                        size: 18,
-                                      ),
-                                    ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        SizedBox(
-                          height: 54,
-                          child: OutlinedButton(
-                            onPressed: _filters,
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: Palette.white,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 15,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Badge(
-                                  isLabelVisible:
-                                      zone != null ||
-                                      district != null ||
-                                      maxBudget != 100000 ||
-                                      minBudget > 0 ||
-                                      urgentOnly ||
-                                      excludeApplied,
-                                  backgroundColor: Palette.clay,
-                                  child: const Icon(
-                                    Icons.tune_rounded,
-                                    size: 20,
-                                  ),
-                                ),
-                                if (!mobile) ...[
-                                  const SizedBox(width: 8),
-                                  const Text(
-                                    'Filtros',
-                                    style: TextStyle(fontSize: 12),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: Category.values
-                            .map(
-                              (c) => Padding(
-                                padding: const EdgeInsets.only(right: 7),
-                                child: ChoiceChip(
-                                  label: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        c.icon,
-                                        size: 15,
-                                        color: c == category
-                                            ? Palette.white
-                                            : Palette.olive,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(c.label),
-                                    ],
-                                  ),
-                                  selected: c == category,
-                                  showCheckmark: false,
-                                  onSelected: (_) =>
-                                      setState(() => category = c),
-                                  backgroundColor: Palette.white,
-                                  selectedColor: Palette.ink,
-                                  side: BorderSide(
-                                    color: c == category
-                                        ? Palette.ink
-                                        : Palette.line,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(9),
-                                  ),
-                                  labelStyle: TextStyle(
-                                    fontSize: 11,
-                                    color: c == category
-                                        ? Palette.white
-                                        : Palette.ink,
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 9,
-                                  ),
-                                ),
-                              ),
-                            )
-                            .toList(),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        FilterChip(
-                          key: const Key('for-you-filter'),
-                          avatar: const Icon(
-                            Icons.auto_awesome_outlined,
-                            size: 17,
-                          ),
-                          label: const Text('Para ti'),
-                          selected: forYou,
-                          onSelected: (value) => setState(() {
-                            forYou = value;
-                            if (value) sort = 'match';
-                          }),
-                        ),
-                        TextButton.icon(
-                          key: const Key('save-search'),
-                          onPressed:
-                              store.savedSearches.any(
-                                (saved) =>
-                                    saved.criteria.signature ==
-                                    currentSearch.signature,
-                              )
-                              ? null
-                              : () {
-                                  store.saveSearch(currentSearch);
-                                  showToast(
-                                    context,
-                                    'Búsqueda guardada. La encontrarás en Guardados.',
-                                  );
-                                },
-                          icon: const Icon(
-                            Icons.bookmark_add_outlined,
-                            size: 17,
-                          ),
-                          label: Text(
-                            store.savedSearches.any(
-                                  (saved) =>
-                                      saved.criteria.signature ==
-                                      currentSearch.signature,
-                                )
-                                ? 'Búsqueda guardada'
-                                : 'Guardar búsqueda',
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (forYou) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        'Según tus oficios, habilidades y distrito (${store.profile.district}).',
-                        style: const TextStyle(
-                          color: Palette.olive,
-                          fontSize: 12,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: _profile,
-                        child: const Text('Ajustar mi perfil'),
-                      ),
-                    ],
-                    const SizedBox(height: 22),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Trabajos cerca de ti',
-                            style: editorial(mobile ? 23 : 26),
-                          ),
-                        ),
-                        PopupMenuButton<String>(
-                          initialValue: sort,
-                          tooltip: 'Ordenar trabajos',
-                          onSelected: (v) => setState(() => sort = v),
-                          itemBuilder: (context) => const [
-                            PopupMenuItem(
-                              value: 'recent',
-                              child: Text('Más recientes'),
-                            ),
-                            PopupMenuItem(
-                              value: 'match',
-                              child: Text('Mejor coincidencia'),
-                            ),
-                            PopupMenuItem(
-                              value: 'high',
-                              child: Text('Mayor presupuesto'),
-                            ),
-                            PopupMenuItem(
-                              value: 'low',
-                              child: Text('Menor presupuesto'),
-                            ),
-                          ],
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            child: Row(
-                              children: [
-                                Text(
-                                  sort == 'match'
-                                      ? 'Para tu perfil'
-                                      : sort == 'recent'
-                                      ? 'Recientes'
-                                      : sort == 'high'
-                                      ? 'Mayor monto'
-                                      : 'Menor monto',
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: Palette.muted,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.keyboard_arrow_down_rounded,
-                                  size: 16,
-                                  color: Palette.muted,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${filteredJobs.length} oportunidades para empezar algo bueno',
-                      style: const TextStyle(
-                        color: Palette.muted,
-                        fontSize: 11,
-                      ),
-                    ),
-                    const SizedBox(height: 19),
-                    if (filteredJobs.isEmpty)
-                      EmptyState(
-                        icon: Icons.search_off_rounded,
-                        title: 'Todavía no hay coincidencias',
-                        message: 'Prueba otra palabra o amplía los filtros. Tu próxima oportunidad puede estar cerca.',
-                        action: OutlinedButton(
-                          onPressed: () => setState(() {
+        const SizedBox(height: 14),
+        Text('Encuentra tu próximo trabajo.', style: heading(mobile ? 28 : 32)),
+        const SizedBox(height: 8),
+        const Text(
+          'Oficios y trabajos puntuales en Lima.',
+          style: TextStyle(color: Palette.muted, fontSize: 13),
+        ),
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                key: const Key('search-jobs'),
+                controller: search,
+                focusNode: searchFocus,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: 'Busca un oficio o trabajo',
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: Palette.muted,
+                    size: 21,
+                  ),
+                  suffixIcon: search.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Limpiar búsqueda',
+                          onPressed: () {
                             search.clear();
-                            category = Category.all;
-                            district = null;
-                            zone = null;
-                            maxBudget = 100000;
-                            minBudget = 0;
-                            urgentOnly = false;
-                            excludeApplied = false;
-                            forYou = false;
-                          }),
-                          child: const Text('Ver todos los trabajos'),
+                            setState(() {});
+                          },
+                          icon: const Icon(Icons.close_rounded, size: 18),
                         ),
-                      )
-                    else
-                      _jobGrid(filteredJobs),
-                    const SizedBox(height: 28),
-                    const Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SunMark(size: 18, color: Palette.olive),
-                          SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              'Las grandes cosas empiezan con una mano.',
-                              style: TextStyle(
-                                color: Palette.muted,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
                 ),
               ),
-              if (showRail) ...[
-                const SizedBox(width: 28),
-                SizedBox(width: 254, child: _communityRail()),
-              ],
-            ],
-          );
-        },
-      ),
-    ],
-  );
-
-  Widget _jobGrid(List<Job> jobs) => LayoutBuilder(
-    builder: (context, constraints) {
-      final columns = constraints.maxWidth >= 1080
-          ? 3
-          : constraints.maxWidth >= 610
-          ? 2
-          : 1;
-      final width = (constraints.maxWidth - (columns - 1) * 16) / columns;
-      return Wrap(
-        spacing: 16,
-        runSpacing: 16,
-        children: jobs
-            .map(
-              (job) => SizedBox(
-                width: width,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (page == 0 &&
-                        forYou &&
-                        jobMatchReasons(job, store.profile).isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 8, bottom: 8),
-                        child: Text(
-                          jobMatchReasons(job, store.profile).join(' · '),
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Palette.olive,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    JobCard(
-                      job: job,
-                      saved: store.savedIds.contains(job.id),
-                      onSave: () => store.toggleSaved(job),
-                      onOpen: () => openSheet(
-                        context,
-                        JobDetails(job: job, store: store),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            )
-            .toList(),
-      );
-    },
-  );
-
-  Widget _communityRail() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Container(
-        padding: const EdgeInsets.all(23),
-        decoration: BoxDecoration(
-          color: Palette.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Palette.line),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SmallLabel('ASÍ DE SIMPLE'),
-            const SizedBox(height: 17),
-            Text('Menos vueltas.\nMás manos a la obra.', style: editorial(23)),
-            const SizedBox(height: 25),
-            _step(
-              '01',
-              'Publica o encuentra',
-              'Una necesidad, un talento.\nAquí se encuentran.',
             ),
-            _step(
-              '02',
-              'Conversen y acuerden',
-              'El qué, el cuándo y el cuánto.\nTodo claro desde el inicio.',
-            ),
-            _step(
-              '03',
-              'Que empiece lo bueno',
-              'Un trabajo bien hecho.\nUna nueva conexión.',
-            ),
-            const SizedBox(height: 4),
+            const SizedBox(width: 10),
             SizedBox(
-              width: double.infinity,
+              height: 52,
               child: OutlinedButton(
-                onPressed: _howItWorks,
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('Cómo funciona', style: TextStyle(fontSize: 12)),
-                    SizedBox(width: 8),
-                    Icon(Icons.arrow_forward_rounded, size: 16),
-                  ],
+                onPressed: _filters,
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: Palette.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                ),
+                child: Badge(
+                  isLabelVisible:
+                      zone != null ||
+                      district != null ||
+                      maxBudget != 100000 ||
+                      minBudget > 0 ||
+                      urgentOnly ||
+                      excludeApplied,
+                  backgroundColor: Palette.clay,
+                  child: const Icon(Icons.tune_rounded, size: 20),
                 ),
               ),
             ),
           ],
         ),
-      ),
-      const SizedBox(height: 20),
-      Container(
-        padding: const EdgeInsets.all(23),
-        decoration: BoxDecoration(
-          color: Palette.ink,
-          borderRadius: BorderRadius.circular(18),
+        const SizedBox(height: 14),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: Category.values
+                .map(
+                  (c) => Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ChoiceChip(
+                      label: Text(c.label),
+                      selected: c == category,
+                      showCheckmark: false,
+                      onSelected: (_) => setState(() => category = c),
+                      backgroundColor: Colors.transparent,
+                      selectedColor: Palette.ink,
+                      side: BorderSide(
+                        color: c == category ? Palette.ink : Palette.line,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      labelStyle: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: c == category ? Palette.white : Palette.muted,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 7,
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const SunMark(size: 39, color: Palette.yellow),
-            const SizedBox(height: 17),
-            Text(
-              '¿Te falta\nun par de manos?',
-              style: editorial(26, color: Palette.white),
+            FilterChip(
+              key: const Key('for-you-filter'),
+              label: const Text('Para ti'),
+              avatar: const Icon(Icons.person_outline_rounded, size: 16),
+              selected: forYou,
+              onSelected: (value) => setState(() {
+                forYou = value;
+                if (value) sort = 'match';
+              }),
             ),
-            const SizedBox(height: 12),
-            const Text(
-              'Arreglar, crear, cuidar.\nAlguien por aquí sabe hacerlo.',
-              style: TextStyle(
-                color: Color(0xFFBDC9B7),
-                fontSize: 12,
-                height: 1.8,
+            TextButton.icon(
+              key: const Key('save-search'),
+              onPressed: saved
+                  ? null
+                  : () {
+                      store.saveSearch(currentSearch);
+                      showToast(
+                        context,
+                        'Búsqueda guardada. La encontrar?s en Guardados.',
+                      );
+                    },
+              icon: Icon(
+                saved
+                    ? Icons.bookmark_added_outlined
+                    : Icons.bookmark_add_outlined,
+                size: 17,
               ),
-            ),
-            const SizedBox(height: 20),
-            FilledButton(
-              onPressed: publish,
-              style: FilledButton.styleFrom(
-                backgroundColor: Palette.yellow,
-                foregroundColor: Palette.ink,
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('Publicar mi trabajo', style: TextStyle(fontSize: 12)),
-                  SizedBox(width: 8),
-                  Icon(Icons.add_rounded, size: 17),
-                ],
-              ),
+              label: Text(saved ? 'Búsqueda guardada' : 'Guardar búsqueda'),
             ),
           ],
         ),
-      ),
-      const SizedBox(height: 23),
-      const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        if (forYou)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Según tu perfil · ${store.profile.district}',
+                    style: const TextStyle(fontSize: 12, color: Palette.muted),
+                  ),
+                ),
+                TextButton(onPressed: _profile, child: const Text('Ajustar')),
+              ],
+            ),
+          ),
+        const SizedBox(height: 22),
+        Row(
           children: [
-            Icon(Icons.handshake_outlined, size: 24, color: Palette.olive),
-            SizedBox(width: 10),
             Expanded(
               child: Text(
-                'La confianza empieza\ncon un buen acuerdo.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Palette.muted,
-                  height: 1.7,
+                '${jobs.length} trabajos',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            PopupMenuButton<String>(
+              initialValue: sort,
+              tooltip: 'Ordenar trabajos',
+              onSelected: (value) => setState(() => sort = value),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'recent', child: Text('Más recientes')),
+                PopupMenuItem(
+                  value: 'match',
+                  child: Text('Mejor coincidencia'),
+                ),
+                PopupMenuItem(value: 'high', child: Text('Mayor presupuesto')),
+                PopupMenuItem(value: 'low', child: Text('Menor presupuesto')),
+              ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      switch (sort) {
+                        'match' => 'Para tu perfil',
+                        'high' => 'Mayor monto',
+                        'low' => 'Menor monto',
+                        _ => 'Recientes',
+                      },
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Palette.muted,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    const Icon(
+                      Icons.unfold_more_rounded,
+                      size: 16,
+                      color: Palette.muted,
+                    ),
+                  ],
                 ),
               ),
             ),
           ],
         ),
+        const SizedBox(height: 6),
+        if (jobs.isEmpty)
+          EmptyState(
+            icon: Icons.search_off_rounded,
+            title: 'Sin coincidencias',
+            message: 'Prueba otra palabra o amplía los filtros.',
+            action: OutlinedButton(
+              onPressed: () => _restoreSearch(const JobSearch()),
+              child: const Text('Ver todos los trabajos'),
+            ),
+          )
+        else
+          _jobGrid(jobs),
+        const SizedBox(height: 18),
+        const Text(
+          'Las publicaciones iniciales son ejemplos.',
+          style: TextStyle(fontSize: 11, color: Palette.muted),
+        ),
+      ],
+    );
+  }
+
+  Widget _jobGrid(List<Job> jobs) => ClipRRect(
+    borderRadius: BorderRadius.circular(12),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: Palette.white,
+        border: Border.all(color: Palette.line),
+        borderRadius: BorderRadius.circular(12),
       ),
-    ],
+      child: Column(
+        children: [
+          for (final job in jobs) ...[
+            if (page == 0 &&
+                forYou &&
+                jobMatchReasons(job, store.profile).isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    jobMatchReasons(job, store.profile).join(' · '),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Palette.olive,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+            JobCard(
+              job: job,
+              saved: store.savedIds.contains(job.id),
+              onSave: () => store.toggleSaved(job),
+              onOpen: () =>
+                  openSheet(context, JobDetails(job: job, store: store)),
+            ),
+          ],
+        ],
+      ),
+    ),
   );
 
   Widget _step(String number, String title, String description) => Padding(
@@ -998,7 +688,7 @@ class _PlansolShellState extends State<PlansolShell> {
       children: [
         Text(
           number,
-          style: editorial(
+          style: heading(
             19,
             color: Palette.clay,
           ).copyWith(fontStyle: FontStyle.italic),
@@ -1044,7 +734,7 @@ class _PlansolShellState extends State<PlansolShell> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionHeading(
-          'Tus próximos comienzos.',
+          'Mi actividad',
           subtitle: 'Las propuestas que envías y los trabajos que publicas.',
         ),
         const SizedBox(height: 26),
@@ -1095,7 +785,7 @@ class _PlansolShellState extends State<PlansolShell> {
           if (published.isEmpty)
             EmptyState(
               icon: Icons.add_business_outlined,
-              title: 'Esa idea merece unas buenas manos',
+              title: 'Aún no has publicado trabajos',
               message: 'Publica lo que necesitas hacer. Puedes empezar con los detalles básicos y acordar el resto.',
               action: FilledButton(
                 onPressed: publish,
@@ -1107,7 +797,7 @@ class _PlansolShellState extends State<PlansolShell> {
         else if (store.applications.isEmpty)
           EmptyState(
             icon: Icons.waving_hand_outlined,
-            title: 'Tu talento tiene un lugar aquí',
+            title: 'Aún no has postulado',
             message: 'Encuentra un trabajo que te guste y envía una propuesta. No necesitas un currículum complicado.',
             action: FilledButton(
               onPressed: () => navigate(0),
@@ -1132,11 +822,11 @@ class _PlansolShellState extends State<PlansolShell> {
     final withdrawn = stage == ApplicationStage.withdrawn;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Palette.white,
         border: Border.all(color: Palette.line),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1196,7 +886,7 @@ class _PlansolShellState extends State<PlansolShell> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SheetTitle(
-                        'El camino de tu propuesta.',
+                        'Seguimiento de propuesta',
                         eyebrow: 'SEGUIMIENTO',
                       ),
                       const SizedBox(height: 24),
@@ -1287,8 +977,8 @@ class _PlansolShellState extends State<PlansolShell> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionHeading(
-          'La confianza se acuerda.',
-          subtitle: 'El alcance, el tiempo y el monto. Todo en un mismo lugar.',
+          'Mis acuerdos',
+          subtitle: 'Revisa las condiciones y el estado de cada trabajo.',
         ),
         const SizedBox(height: 26),
         Wrap(
@@ -1327,7 +1017,7 @@ class _PlansolShellState extends State<PlansolShell> {
               decoration: BoxDecoration(
                 color: Palette.white,
                 border: Border.all(color: Palette.line),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Material(
                 color: Colors.transparent,
@@ -1336,7 +1026,7 @@ class _PlansolShellState extends State<PlansolShell> {
                     context,
                     AgreementSheet(agreement: agreement, store: store),
                   ),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(12),
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Column(
@@ -1365,7 +1055,7 @@ class _PlansolShellState extends State<PlansolShell> {
                           ],
                         ),
                         const SizedBox(height: 18),
-                        Text(agreement.job.title, style: editorial(24)),
+                        Text(agreement.job.title, style: heading(21)),
                         const SizedBox(height: 10),
                         Text(
                           'Con ${agreement.job.owner} · ${agreement.when}',
@@ -1420,11 +1110,11 @@ class _PlansolShellState extends State<PlansolShell> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionHeading(
-          'Buenas ideas para después.',
+          'Guardados',
           subtitle: 'Tus trabajos favoritos y búsquedas, siempre a mano.',
         ),
         const SizedBox(height: 26),
-        Text('Búsquedas guardadas', style: editorial(23)),
+        Text('Búsquedas guardadas', style: heading(18)),
         const SizedBox(height: 12),
         if (store.savedSearches.isEmpty)
           Container(
@@ -1448,7 +1138,7 @@ class _PlansolShellState extends State<PlansolShell> {
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 color: Palette.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Palette.line),
               ),
               child: Column(
@@ -1502,7 +1192,7 @@ class _PlansolShellState extends State<PlansolShell> {
           style: TextStyle(color: Palette.muted, fontSize: 11),
         ),
         const SizedBox(height: 28),
-        Text('Trabajos guardados', style: editorial(23)),
+        Text('Trabajos guardados', style: heading(18)),
         const SizedBox(height: 16),
         if (jobs.isEmpty)
           EmptyState(
@@ -1535,7 +1225,7 @@ class _PlansolShellState extends State<PlansolShell> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SheetTitle(
-                'Lo bueno está cerca.',
+                'Elige tu distrito',
                 eyebrow: 'TU UBICACIÓN EN LIMA',
               ),
               const SizedBox(height: 12),
@@ -1604,10 +1294,7 @@ class _PlansolShellState extends State<PlansolShell> {
         builder: (context, update) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SheetTitle(
-              'Encuentra lo que va contigo.',
-              eyebrow: 'FILTRAR TRABAJOS',
-            ),
+            const SheetTitle('Filtrar trabajos', eyebrow: 'FILTRAR TRABAJOS'),
             const SizedBox(height: 24),
             LimaLocationFields(
               keyPrefix: 'filter',
@@ -1710,7 +1397,7 @@ class _PlansolShellState extends State<PlansolShell> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SheetTitle(
-          'El trabajo nos conecta.',
+          'Cómo funciona Plansol',
           eyebrow: 'BIENVENIDO A PLANSOL',
         ),
         const SizedBox(height: 24),
@@ -1750,7 +1437,7 @@ class _PlansolShellState extends State<PlansolShell> {
     Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SheetTitle('Hay algo bueno por aquí.', eyebrow: 'NOVEDADES'),
+        const SheetTitle('Novedades', eyebrow: 'NOVEDADES'),
         const SizedBox(height: 18),
         ...store.agreements
             .where((a) => a.status == AgreementStatus.pending && !a.sentByMe)

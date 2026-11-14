@@ -26,39 +26,61 @@ class ProfilePage extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Palette.sage,
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: Palette.line),
-                  ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 22),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           PersonAvatar(
                             initials: profile.initials,
-                            color: Palette.yellow,
-                            size: 68,
+                            color: Palette.sage,
+                            size: 52,
                           ),
-                          const Spacer(),
-                          const SunMark(size: 44, color: Palette.olive),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(profile.name, style: heading(25)),
+                                const SizedBox(height: 5),
+                                Text(
+                                  profile.headline.isEmpty
+                                      ? 'Oficio y especialidad por añadir'
+                                      : profile.headline,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Palette.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            key: const Key('edit-profile'),
+                            tooltip: 'Editar perfil',
+                            onPressed: () async {
+                              final saved = await Navigator.of(context)
+                                  .push<bool>(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          EditProfilePage(store: store),
+                                    ),
+                                  );
+                              if (saved == true && context.mounted) {
+                                showToast(
+                                  context,
+                                  'Tu perfil está actualizado.',
+                                );
+                              }
+                            },
+                            icon: const Icon(Icons.edit_outlined, size: 20),
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 20),
-                      const SmallLabel('BUENAS MANOS, HISTORIAS PROPIAS'),
-                      const SizedBox(height: 8),
-                      Text(profile.name, style: editorial(32)),
-                      const SizedBox(height: 8),
-                      Text(
-                        profile.headline.isEmpty
-                            ? 'Tu próximo comienzo tiene tu nombre.'
-                            : profile.headline,
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 18),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
@@ -66,41 +88,23 @@ class ProfilePage extends StatelessWidget {
                           Pill(
                             profile.district,
                             icon: Icons.location_on_outlined,
-                            color: Palette.white,
                           ),
                           Pill(
                             profile.available
                                 ? 'Disponible para trabajar'
                                 : 'Disponibilidad en pausa',
                             icon: profile.available
-                                ? Icons.work_outline_rounded
-                                : Icons.pause_circle_outline,
-                            color: Palette.white,
+                                ? Icons.circle
+                                : Icons.pause_rounded,
                           ),
                         ],
-                      ),
-                      const SizedBox(height: 20),
-                      OutlinedButton.icon(
-                        key: const Key('edit-profile'),
-                        onPressed: () async {
-                          final saved = await Navigator.of(context).push<bool>(
-                            MaterialPageRoute(
-                              builder: (_) => EditProfilePage(store: store),
-                            ),
-                          );
-                          if (saved == true && context.mounted) {
-                            showToast(context, 'Tu perfil está actualizado.');
-                          }
-                        },
-                        icon: const Icon(Icons.edit_outlined, size: 18),
-                        label: const Text('Editar perfil'),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const Divider(height: 1),
                 ProfileSection(
-                  title: 'Tu perfil, paso a paso',
+                  title: 'Completar perfil',
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -116,9 +120,9 @@ class ProfilePage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                         child: LinearProgressIndicator(
                           value: profile.completedSections / 5,
-                          minHeight: 7,
+                          minHeight: 3,
                           backgroundColor: Palette.sage,
-                          color: Palette.olive,
+                          color: Palette.clay,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -156,8 +160,8 @@ class ProfilePage extends StatelessWidget {
                             ...profile.skills.map(
                               (skill) => Pill(
                                 skill,
-                                color: Palette.peach,
-                                foreground: Palette.clay,
+                                color: Palette.sage,
+                                foreground: Palette.olive,
                               ),
                             ),
                           ],
@@ -194,10 +198,11 @@ class ProfilePage extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: 24),
                 FilledButton.icon(
                   key: const Key('profile-for-you'),
                   onPressed: () => Navigator.pop(context, true),
-                  icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                  icon: const Icon(Icons.search_rounded, size: 18),
                   label: const Text('Ver trabajos para mí'),
                 ),
                 const SizedBox(height: 16),
@@ -219,20 +224,19 @@ class ProfileSection extends StatelessWidget {
   const ProfileSection({super.key, required this.title, required this.child});
   final String title;
   final Widget child;
-
   @override
   Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 16),
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      color: Palette.white,
-      border: Border.all(color: Palette.line),
-      borderRadius: BorderRadius.circular(16),
+    padding: const EdgeInsets.symmetric(vertical: 22),
+    decoration: const BoxDecoration(
+      border: Border(bottom: BorderSide(color: Palette.line)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: editorial(21)),
+        Text(
+          title,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 14),
         Material(color: Colors.transparent, child: child),
       ],
@@ -332,7 +336,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Text('Haz que tu talento se vea.', style: editorial(29)),
+              Text('Tu perfil laboral', style: heading(29)),
               const SizedBox(height: 8),
               const Text(
                 'Un perfil sencillo, a tu manera. Solo tu nombre y distrito son obligatorios.',

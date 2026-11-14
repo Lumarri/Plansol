@@ -46,7 +46,7 @@ class SheetTitle extends StatelessWidget {
               SmallLabel(eyebrow!),
               const SizedBox(height: 8),
             ],
-            Text(title, style: editorial(29)),
+            Text(title, style: heading(25)),
           ],
         ),
       ),
@@ -151,7 +151,7 @@ class _JobDetailsState extends State<JobDetails> {
                     children: [
                       const SmallLabel('PRESUPUESTO PROPUESTO'),
                       const SizedBox(height: 5),
-                      Text('S/ ${job.amount}', style: editorial(34)),
+                      Text('S/ ${job.amount}', style: heading(28)),
                     ],
                   ),
                 ),
@@ -165,7 +165,7 @@ class _JobDetailsState extends State<JobDetails> {
           ),
           const SizedBox(height: 24),
           const Text(
-            'La idea es esta',
+            'Sobre el trabajo',
             style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 10),
@@ -237,7 +237,7 @@ class _JobDetailsState extends State<JobDetails> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Hagamos una propuesta', style: editorial(24)),
+                  Text('Tu propuesta', style: heading(24)),
                   const SizedBox(height: 10),
                   Text(
                     'Se adjuntará tu perfil de ${widget.store.profile.name}. Revisa tu presentación y contacto antes de enviar.',
@@ -491,10 +491,7 @@ class AgreementSheet extends StatelessWidget {
                     final confirmed = await showDialog<bool>(
                       context: context,
                       builder: (dialogContext) => AlertDialog(
-                        title: Text(
-                          '¿Trabajo terminado?',
-                          style: editorial(25),
-                        ),
+                        title: Text('¿Trabajo terminado?', style: heading(25)),
                         content: const Text(
                           'Confirma que se completó lo acordado. El acuerdo pasará a tu historial de trabajos terminados.',
                         ),
@@ -531,7 +528,7 @@ class AgreementSheet extends StatelessWidget {
           else if (status == AgreementStatus.done)
             const Center(
               child: Text(
-                '¡Un buen trabajo, un buen acuerdo! ☀',
+                'Trabajo completado',
                 style: TextStyle(
                   color: Palette.olive,
                   fontWeight: FontWeight.w700,

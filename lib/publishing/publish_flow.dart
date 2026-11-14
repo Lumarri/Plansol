@@ -157,7 +157,7 @@ class _PublishStepPageState extends State<_PublishStepPage> {
       backgroundColor: Palette.paper,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
-      centerTitle: true,
+      centerTitle: false,
       leading: IconButton(
         key: const Key('publish-back'),
         onPressed: widget.onBack,
@@ -280,7 +280,7 @@ class _PublishStepPageState extends State<_PublishStepPage> {
                   Text(
                     widget.step == 4
                         ? 'Publicación de prueba · Solo visible en esta sesión'
-                        : 'Paso ${widget.step + 1} de 5 · A tu ritmo, sin complicaciones',
+                        : 'Paso ${widget.step + 1} de 5 · Completa los datos del trabajo',
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 10, color: Palette.muted),
                   ),
@@ -333,7 +333,7 @@ class _StepHeading extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(title, style: editorial(32)),
+      Text(title, style: heading(28)),
       const SizedBox(height: 12),
       Text(
         description,
@@ -353,80 +353,74 @@ class _CategorySection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const _StepHeading(
-        '¿En qué necesitas\nuna mano?',
-        'Empecemos por el tipo de trabajo. Así será más fácil encontrar las manos indicadas.',
+        '¿Qué necesitas hacer?',
+        'Elige una categoría para tu trabajo.',
       ),
-      LayoutBuilder(
-        builder: (context, constraints) => Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: Category.values
-              .where((category) => category != Category.all)
-              .map((category) {
-                final selected = draft.category == category;
-                return SizedBox(
-                  width: (constraints.maxWidth - 12) / 2,
-                  child: Semantics(
-                    selected: selected,
-                    button: true,
-                    child: Material(
-                      color: selected ? Palette.sage : Palette.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        side: BorderSide(
-                          color: selected ? Palette.olive : Palette.line,
-                          width: selected ? 1.5 : 1,
-                        ),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        key: Key('publish-category-${category.name}'),
-                        onTap: () => draft.selectCategory(category),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    category.icon,
-                                    size: 26,
-                                    color: selected
-                                        ? Palette.olive
-                                        : Palette.clay,
-                                  ),
-                                  const Spacer(),
-                                  if (selected)
-                                    const Icon(
-                                      Icons.check_circle_rounded,
-                                      size: 18,
-                                      color: Palette.olive,
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                category.label,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ],
+      ...Category.values.where((category) => category != Category.all).map((
+        category,
+      ) {
+        final selected = draft.category == category;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Semantics(
+            selected: selected,
+            button: true,
+            child: AnimatedContainer(
+              duration: motionDuration(context),
+              decoration: BoxDecoration(
+                color: selected ? Palette.sage : Palette.white,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: selected ? Palette.ink : Palette.line,
+                ),
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  key: Key('publish-category-${category.name}'),
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => draft.selectCategory(category),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 13,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(category.icon, size: 20, color: Palette.olive),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            category.label,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
-                      ),
+                        AnimatedSwitcher(
+                          duration: motionDuration(context),
+                          child: Icon(
+                            selected
+                                ? Icons.check_circle_rounded
+                                : Icons.radio_button_unchecked_rounded,
+                            key: ValueKey(selected),
+                            size: 21,
+                            color: selected ? Palette.ink : Palette.line,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                );
-              })
-              .toList(),
-        ),
-      ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }),
       if (showError && draft.category == null)
         Padding(
-          padding: const EdgeInsets.only(top: 16),
+          padding: const EdgeInsets.only(top: 12),
           child: Semantics(
             liveRegion: true,
             child: Text(
@@ -438,19 +432,6 @@ class _CategorySection extends StatelessWidget {
             ),
           ),
         ),
-      const SizedBox(height: 24),
-      const Row(
-        children: [
-          SunMark(size: 26, color: Palette.olive),
-          SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'Un primer paso para hacer algo bueno.',
-              style: TextStyle(fontSize: 12, color: Palette.muted),
-            ),
-          ),
-        ],
-      ),
     ],
   );
 }
@@ -463,8 +444,8 @@ class _DescriptionSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const _StepHeading(
-        'Cuéntanos la idea.',
-        'No hace falta complicarse. Explica qué necesitas con tus propias palabras.',
+        'Describe el trabajo',
+        'Explica qué necesitas y qué resultado esperas.',
       ),
       Pill(draft.category!.label, icon: draft.category!.icon),
       const SizedBox(height: 22),
@@ -507,8 +488,8 @@ class _PlaceSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const _StepHeading(
-        '¿Dónde y para cuándo?',
-        'Conecta con personas de tu zona y dales una idea de tu disponibilidad.',
+        'Lugar y fecha',
+        'Añade el distrito, la dirección y cuándo necesitas ayuda.',
       ),
       LimaLocationFields(
         keyPrefix: 'job',
@@ -582,7 +563,7 @@ class _BudgetSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const _StepHeading(
-        'Pongámosle un monto.',
+        'Define el presupuesto',
         'Un presupuesto aproximado está bien. Podrás conversarlo con quien postule.',
       ),
       TextFormField(
@@ -594,7 +575,7 @@ class _BudgetSection extends StatelessWidget {
           FilteringTextInputFormatter.digitsOnly,
           LengthLimitingTextInputFormatter(6),
         ],
-        style: editorial(32),
+        style: heading(28),
         decoration: const InputDecoration(
           labelText: 'Tu presupuesto en soles',
           prefixText: 'S/ ',
@@ -624,7 +605,7 @@ class _BudgetSection extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: Palette.sage,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
         ),
         child: const Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -731,7 +712,7 @@ class _ReviewSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('S/ ${draft.amount.text.trim()}', style: editorial(34)),
+            Text('S/ ${draft.amount.text.trim()}', style: heading(34)),
             const SizedBox(height: 12),
             _SummaryLine(
               Icons.handyman_outlined,
@@ -763,7 +744,7 @@ class _ReviewBlock extends StatelessWidget {
     decoration: BoxDecoration(
       color: Palette.white,
       border: Border.all(color: Palette.line),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(10),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,

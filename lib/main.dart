@@ -14,7 +14,7 @@ class PlansolApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Plansol · Buenas manos, buenos acuerdos',
+    title: 'Plansol',
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
     builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(

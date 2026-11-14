@@ -1,105 +1,176 @@
 import 'package:flutter/material.dart';
 
 abstract final class Palette {
-  static const paper = Color(0xFFF8F7F2);
-  static const ink = Color(0xFF263E32);
-  static const muted = Color(0xFF7B8075);
-  static const line = Color(0xFFE5E7DD);
-  static const olive = Color(0xFF59704C);
-  static const sage = Color(0xFFEAF0E3);
-  static const clay = Color(0xFFB96543);
-  static const peach = Color(0xFFF8EAE0);
-  static const yellow = Color(0xFFF0CB76);
-  static const white = Color(0xFFFFFEFA);
+  static const paper = Color(0xFFFAFAF7);
+  static const ink = Color(0xFF232724);
+  static const muted = Color(0xFF686E69);
+  static const line = Color(0xFFE4E7E2);
+  static const olive = Color(0xFF485449);
+  static const sage = Color(0xFFF0F3EF);
+  static const clay = Color(0xFFB75133);
+  static const peach = Color(0xFFFAEEE8);
+  static const yellow = Color(0xFFE8D9C4);
+  static const white = Colors.white;
 }
 
-ThemeData buildTheme() {
-  final scheme = ColorScheme.fromSeed(
+Duration motionDuration(BuildContext context, [int milliseconds = 180]) =>
+    MediaQuery.disableAnimationsOf(context)
+    ? Duration.zero
+    : Duration(milliseconds: milliseconds);
+
+ThemeData buildTheme() => ThemeData(
+  useMaterial3: true,
+  colorScheme: ColorScheme.fromSeed(
     seedColor: Palette.ink,
     primary: Palette.ink,
     secondary: Palette.clay,
     surface: Palette.paper,
-  );
-  return ThemeData(
-    useMaterial3: true,
-    colorScheme: scheme,
-    scaffoldBackgroundColor: Palette.paper,
-    fontFamily: 'DM Sans',
-    textTheme: const TextTheme(
-      bodyMedium: TextStyle(fontSize: 14, color: Palette.ink, height: 1.5),
-      bodyLarge: TextStyle(fontSize: 16, color: Palette.ink, height: 1.5),
-      titleMedium: TextStyle(
-        fontSize: 17,
-        fontWeight: FontWeight.w700,
-        color: Palette.ink,
+  ),
+  scaffoldBackgroundColor: Palette.paper,
+  fontFamily: 'DM Sans',
+  textTheme: const TextTheme(
+    bodyMedium: TextStyle(fontSize: 14, color: Palette.ink, height: 1.5),
+    bodyLarge: TextStyle(fontSize: 16, color: Palette.ink, height: 1.5),
+    titleMedium: TextStyle(
+      fontSize: 17,
+      fontWeight: FontWeight.w600,
+      color: Palette.ink,
+    ),
+  ),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: Palette.paper,
+    foregroundColor: Palette.ink,
+    surfaceTintColor: Colors.transparent,
+    scrolledUnderElevation: 0,
+    elevation: 0,
+    centerTitle: false,
+    titleTextStyle: TextStyle(
+      fontFamily: 'DM Sans',
+      fontSize: 17,
+      fontWeight: FontWeight.w600,
+      color: Palette.ink,
+    ),
+  ),
+  dividerColor: Palette.line,
+  dividerTheme: const DividerThemeData(color: Palette.line, thickness: 1),
+  iconTheme: const IconThemeData(color: Palette.ink, size: 21),
+  navigationBarTheme: NavigationBarThemeData(
+    backgroundColor: Palette.white,
+    surfaceTintColor: Colors.transparent,
+    elevation: 0,
+    indicatorColor: Colors.transparent,
+    iconTheme: WidgetStateProperty.resolveWith(
+      (states) => IconThemeData(
+        size: 22,
+        color: states.contains(WidgetState.selected)
+            ? Palette.clay
+            : Palette.muted,
       ),
     ),
-    dividerColor: Palette.line,
-    iconTheme: const IconThemeData(color: Palette.ink, size: 22),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: Palette.ink,
-        foregroundColor: Palette.white,
-        minimumSize: const Size(0, 50),
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: const TextStyle(
-          fontFamily: 'DM Sans',
-          fontWeight: FontWeight.w700,
-          fontSize: 14,
-        ),
-      ),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: Palette.ink,
-        minimumSize: const Size(0, 48),
-        side: const BorderSide(color: Palette.line),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: Palette.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      hintStyle: const TextStyle(color: Palette.muted, fontSize: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Palette.line),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Palette.line),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Palette.olive, width: 1.5),
-      ),
-    ),
-    snackBarTheme: SnackBarThemeData(
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: Palette.ink,
-      contentTextStyle: const TextStyle(
+    labelTextStyle: WidgetStateProperty.resolveWith(
+      (states) => TextStyle(
         fontFamily: 'DM Sans',
-        color: Colors.white,
+        fontSize: 11,
+        fontWeight: states.contains(WidgetState.selected)
+            ? FontWeight.w700
+            : FontWeight.w500,
+        color: states.contains(WidgetState.selected)
+            ? Palette.ink
+            : Palette.muted,
       ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
-    tooltipTheme: const TooltipThemeData(
-      waitDuration: Duration(milliseconds: 500),
+  ),
+  chipTheme: ChipThemeData(
+    backgroundColor: Palette.sage,
+    selectedColor: Palette.sage,
+    side: const BorderSide(color: Palette.line),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+    labelStyle: const TextStyle(
+      fontFamily: 'DM Sans',
+      fontSize: 12,
+      color: Palette.ink,
     ),
-  );
-}
+    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+  ),
+  filledButtonTheme: FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      backgroundColor: Palette.ink,
+      foregroundColor: Palette.white,
+      minimumSize: const Size(0, 48),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      textStyle: const TextStyle(
+        fontFamily: 'DM Sans',
+        fontWeight: FontWeight.w600,
+        fontSize: 14,
+      ),
+    ),
+  ),
+  outlinedButtonTheme: OutlinedButtonThemeData(
+    style: OutlinedButton.styleFrom(
+      foregroundColor: Palette.ink,
+      minimumSize: const Size(0, 46),
+      side: const BorderSide(color: Palette.line),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      textStyle: const TextStyle(
+        fontFamily: 'DM Sans',
+        fontWeight: FontWeight.w600,
+        fontSize: 13,
+      ),
+    ),
+  ),
+  textButtonTheme: TextButtonThemeData(
+    style: TextButton.styleFrom(
+      foregroundColor: Palette.ink,
+      textStyle: const TextStyle(
+        fontFamily: 'DM Sans',
+        fontWeight: FontWeight.w600,
+        fontSize: 13,
+      ),
+    ),
+  ),
+  inputDecorationTheme: InputDecorationTheme(
+    filled: true,
+    fillColor: Palette.white,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+    hintStyle: const TextStyle(color: Palette.muted, fontSize: 14),
+    labelStyle: const TextStyle(color: Palette.muted, fontSize: 14),
+    floatingLabelStyle: const TextStyle(color: Palette.ink, fontSize: 13),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: Palette.line),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: Palette.line),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: Palette.ink, width: 1.4),
+    ),
+  ),
+  snackBarTheme: SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    backgroundColor: Palette.ink,
+    contentTextStyle: const TextStyle(
+      fontFamily: 'DM Sans',
+      color: Colors.white,
+    ),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+  ),
+  bottomSheetTheme: const BottomSheetThemeData(
+    surfaceTintColor: Colors.transparent,
+  ),
+  tooltipTheme: const TooltipThemeData(
+    waitDuration: Duration(milliseconds: 500),
+  ),
+);
 
-TextStyle editorial(
-  double size, {
-  Color color = Palette.ink,
-  bool italic = false,
-}) => TextStyle(
-  fontFamily: 'Lora',
+TextStyle heading(double size, {Color color = Palette.ink}) => TextStyle(
+  fontFamily: 'DM Sans',
   fontSize: size,
-  height: 1.16,
-  letterSpacing: -1,
+  fontWeight: FontWeight.w700,
+  height: 1.18,
+  letterSpacing: size >= 28 ? -.9 : -.4,
   color: color,
-  fontStyle: italic ? FontStyle.italic : FontStyle.normal,
 );

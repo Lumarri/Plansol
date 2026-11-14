@@ -65,7 +65,7 @@ class ApplicationTracking extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(application.job.title, style: editorial(26)),
+        Text(application.job.title, style: heading(26)),
         const SizedBox(height: 14),
         Pill(
           stage.label,
