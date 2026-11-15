@@ -43,6 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/.kotlin/
 
 # Widget Preview related
 .widget_preview/
@@ -52,3 +53,7 @@ app.*.map.json
 .env.*
 !.env.example
 /docs/android-*.png
+
+# Local development server data (accounts, CVs and sessions)
+/server/data/
+**/__pycache__/

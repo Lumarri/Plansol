@@ -316,7 +316,7 @@ void main() {
         await tester.tap(find.byKey(const Key('edit-profile')));
         await tester.pumpAndSettle();
         await fill(tester, 'profile-name', 'Cambio sin guardar');
-        await tester.pageBack();
+        await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
         expect(store.profile.name, 'A' * 60);
         expect(tester.takeException(), isNull);

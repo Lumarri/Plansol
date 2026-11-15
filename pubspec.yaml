@@ -1,7 +1,7 @@
 name: plansol
-description: "Planes sencillos, buenas manos y buenos acuerdos. Prototipo de Plansol."
+description: "Empleos y acuerdos en Lima para estudiantes y cualquier persona que busque trabajo."
 publish_to: 'none'
-version: 0.4.0+4
+version: 0.5.0+5
 
 environment:
   sdk: ^3.13.5
@@ -9,6 +9,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.6.0
+  file_picker: ^13.3.3
+  url_launcher: ^6.3.3
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:

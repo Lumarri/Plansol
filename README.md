@@ -1,95 +1,131 @@
-# Plansol
+# Plansol · trabajo en Lima
 
-App Android en desarrollo, hecha con Flutter, para conectar a quienes necesitan una mano con quienes pueden hacer el trabajo. Interfaz en español, con ejemplos de Barranco, Miraflores y Surco y presupuestos en soles.
+App **Android en Flutter** para estudiantes y cualquier persona que busque trabajo: prácticas, medio tiempo, tiempo completo, temporales y trabajos puntuales. Se puede publicar como negocio, organización o persona que necesita una mano.
+
+**Solo Lima:** 43 distritos de la provincia, agrupados en Centro, Norte, Este y Sur. Callao no está incluido. Las ofertas remotas también requieren residir en Lima. Español, soles y hora de Lima. Celular obligatorio al postular, correo de contacto opcional y CV opcional salvo que la oferta lo solicite. No se exige educación superior ni experiencia para usar Plansol.
+
+## Versión 0.5 · entorno de desarrollo
+
+La app principal ahora usa un servidor local con SQLite. Cuentas, perfiles, ofertas, postulaciones, archivos y conversaciones sobreviven al cierre. Incluye datos ficticios y cuentas de cada rol. No hay despliegue a producción ni integración con LinkedIn o Indeed.
+
+<img src="docs/platform-search.png" width="280" alt="Búsqueda de empleos en Lima"> <img src="docs/platform-review.png" width="280" alt="Revisión antes de postular">
 
 ## Ejecutar
 
-Requiere Flutter 3.47 o posterior y Dart 3.13.5 o posterior.
+Requiere Flutter 3.47 / Dart 3.13.5 o posteriores, Python 3.13 y Android SDK. El servidor usa la biblioteca estándar de Python, sin paquetes adicionales ni servicios de pago.
+
+Primera terminal, desde la raíz:
+
+```sh
+python server/app.py --seed
+```
+
+Segunda terminal, con Android por USB:
 
 ```sh
 flutter pub get
-flutter devices
-flutter run -d <id-del-dispositivo-android>
+adb devices
+adb -s <id-del-telefono> reverse tcp:8765 tcp:8765
+flutter run -d <id-del-telefono>
 ```
 
-Conecta un teléfono con depuración USB habilitada y autoriza el equipo desde el teléfono, o inicia un emulador desde Android Studio. Para crear un APK de desarrollo para un teléfono ARM64:
+La API escucha solo en `127.0.0.1:8765`. `adb reverse` conecta el teléfono al servidor de esta PC; deben mantenerse el servidor encendido y la conexión USB. Para emulador Android:
 
 ```sh
-flutter build apk --debug --target-platform android-arm64
+flutter run --dart-define=PLANSOL_API_URL=http://10.0.2.2:8765/api
 ```
 
-El APK se genera en `build/app/outputs/flutter-apk/app-debug.apk`. Android es la plataforma principal; la vista web queda como apoyo para revisar el diseño.
+En Windows, servidor oculto y conexión USB:
 
-## Publicar por pantallas
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-dev.ps1 -Device <id-del-telefono>
+```
 
-**Necesito una mano** abre un flujo a pantalla completa con cinco rutas:
+El script acepta `-Python` y `-Adb` con rutas absolutas si no están en PATH. La opción de ejecución afecta solo a ese proceso. El PID y logs locales quedan en `server/data/`; se reutiliza un servidor ya activo.
 
-1. **Categoría:** elegir el tipo de trabajo.
-2. **Descripción:** título y detalles del trabajo.
-3. **Lugar y fecha:** zona de Lima, distrito, dirección escrita por quien publica y disponibilidad opcional.
-4. **Presupuesto:** monto y materiales o herramientas opcionales.
-5. **Revisión:** resumen con acceso directo para editar cada sección y confirmar la publicación.
+Datos: `server/data/plansol.sqlite3`, excluido de Git junto con CV, códigos y sesiones. `--seed` es idempotente. Para otra base sin borrar la actual: `python server/app.py --db server/data/otra-demo.sqlite3 --seed --port 8766`, configurando después esa dirección en Flutter.
 
-El botón Atrás de Android y la flecha de navegación regresan una pantalla sin borrar el borrador. Editar desde la revisión vuelve al resumen al guardar. Cada paso valida sus campos y el trabajo solo se crea tras la confirmación final. El botón Continuar permanece sobre el teclado. Salir del flujo descarta este borrador en memoria.
+## Cuentas y recorrido entre roles
 
-## Ubicación y contacto
+Todas las cuentas ficticias usan **`LimaDemo2026!`**. La pantalla de acceso permite probar estos roles con esas credenciales; los permisos se verifican en el servidor.
 
-La ubicación se selecciona manualmente. El catálogo local contiene los 43 distritos de la provincia de Lima, agrupados en Lima Centro, Norte, Este y Sur; Callao no forma parte de este catálogo. Cambiar de zona limpia la selección de distrito para evitar combinaciones incorrectas. El mismo catálogo se utiliza al publicar, elegir la comunidad y filtrar los trabajos. Se reconocen nombres comunes como Surco y Cercado de Lima.
+| Cuenta | Uso |
+| --- | --- |
+| `estudiante@plansol.test` | Candidata con estudios en curso. |
+| `trabajador@plansol.test` | Otra cuenta candidata. |
+| `empleador@plansol.test` | Propietaria de Café de Barrio, empresa ficticia. |
+| `reclutador@plansol.test` | Reclutador con vacantes asignadas de ese espacio. |
+| `otro.empleador@plansol.test` | Propietaria de Taller Vecinal, otra organización. |
+| `moderador@plansol.test` | Reportes y revisión de empresas y vacantes. |
 
-La dirección es obligatoria al publicar, se escribe libremente y se muestra en la revisión y los detalles del trabajo. Las publicaciones iniciales no incluyen direcciones inventadas. No se obtiene una dirección por GPS ni se calcula distancia real.
+1. Entra como empleador. En **Tu cuenta**, elige **Café de Barrio → Vacantes → Publicar un trabajo**. Completa las cinco pantallas y publica.
+2. Cierra sesión y entra como estudiante o trabajador. Busca la oferta, completa presentación y celular, revisa los datos y envía.
+3. Entra como empleador. Abre **Candidatos → vacante → candidatura**. Confirma **En revisión**, escribe una nota privada o inicia una conversación.
+4. Vuelve al candidato. **Mis empleos** muestra el estado confirmado y el historial. Puedes responder mensajes y entrevistas.
+5. En trabajos puntuales, cualquiera de las dos partes puede proponer alcance, monto y fecha. La otra debe aceptar el acuerdo.
 
-Para postular, se requiere un celular peruano de nueve dígitos que empiece por 9; también se acepta el prefijo +51 y formatos con espacios o guiones. El correo es opcional y se valida únicamente si se completa. El contacto queda adjunto a la propuesta y se puede revisar y copiar desde **Mi actividad**. Sigue siendo información local del prototipo, sin envío de llamadas, SMS ni correos.
+Los nuevos empleadores empiezan pendientes de revisión: pueden preparar borradores y enviar ofertas a moderación. Solo los revisados pueden publicar directamente. Aprobar o pedir correcciones registra actor y fundamento.
 
-Fuentes del catálogo: [INEI: 43 distritos de Lima](https://www.gob.pe/institucion/inei/noticias/1092367-lima-supera-los-10-millones-400-mil-habitantes) y [MML: áreas interdistritales en PLANEFA 2025](https://sinia.minam.gob.pe/sites/default/files/archivos/public/docs/PLANEFA%202025.pdf). La agrupación de esta app sigue las áreas municipales: Centro (16), Norte (8), Este (8) y Sur (11).
+## Módulos funcionales
 
-## Recorridos del prototipo
+- **Acceso:** registro, verificación, inicio/cierre, recuperación, sesión cifrada en Android, exportación y eliminación. Los códigos se entregan a un buzón local, no por correo real.
+- **Buscar:** puesto, habilidades y empleador; distrito/zona, modalidad, tipo, experiencia, fecha y salario comparable. Filtros removibles, orden y paginación estables, descarte de respuestas antiguas, contexto al volver y preferencias explícitas.
+- **Perfil y CV:** presentación, experiencia, formación, habilidades, idiomas, certificaciones, portafolio, disponibilidad y preferencias. Visibilidad voluntaria sin contacto ni CV públicos. Biblioteca privada de PDF versionados.
+- **Postular:** borradores, contacto precargado, elección de CV, preguntas, revisión previa y confirmación del servidor. Se conserva el perfil, oferta, respuestas y CV enviados, con reintentos sin duplicados.
+- **Mis empleos:** guardados, postulaciones, entrevistas, archivados reversibles e historial. Retirar requiere confirmación y no permite otra postulación al mismo ID.
+- **Seguimiento externo:** destino HTTPS con dominio visible, apertura separada de la postulación, registro manual y archivo. Los estados indican que fueron registrados por la persona candidata.
+- **Alertas:** filtros reales, nombre, edición, pausa, frecuencia diaria/semanal y avisos internos deduplicados. El servidor comprueba vencimientos cada minuto. También se pueden seguir las nuevas vacantes de un empleador.
+- **Empresa:** página pública, logotipo mediante enlace HTTPS, edición, equipo, invitaciones por destinatario con vencimiento, permisos, asignación de vacantes y protección del último propietario activo.
+- **Reclutamiento:** publicador en cinco pasos, vista previa, editar, pausar, reactivar, cerrar y duplicar. Tablero por vacante con búsqueda, etapa, fecha, respuestas y preselección personal. Las notas son privadas de quien las escribe.
+- **Entrevistas y mensajes:** propuesta, aceptación, cambio de horario, cancelación e historial en hora de Lima. Conversaciones iniciadas por un reclutador autorizado, mensajes persistentes, reintentos sin duplicados, silenciar y reportar.
+- **Acuerdos puntuales:** alcance, monto y fecha, aceptación de la otra persona y registro de finalización.
+- **Moderación:** reportes por cobros, suplantación, ofensas o engaño; prioridad, asignación, detalle y decisiones con motivo. Ocultar bloquea catálogo y enlace público, conservando el historial privado correspondiente.
 
-### Buscar y postular · 0.4
+## Verificación y recuperación de cuentas locales
 
-1. **Explorar:** compara monto, distrito, trabajo y disponibilidad. El selector indica Toda Lima o el área que realmente filtra. Filtros muestra su cantidad y cada criterio activo puede quitarse por separado; Ordenar está junto a los resultados. Guardar búsqueda está en Opciones de búsqueda.
-2. **Detalle:** una pantalla propia muestra las condiciones y mantiene visible Postular a este trabajo. Volver conserva la consulta, los filtros y el desplazamiento.
-3. **Propuesta:** monto, presentación, celular obligatorio y correo opcional. Se conserva lo escrito al volver; Guardar borrador y salir permite retomarlo por trabajo durante esta sesión. Descartar borrador solicita confirmación.
-4. **Confirmación:** el envío evita duplicados y elimina el borrador únicamente si tuvo éxito. Ver mi propuesta lleva directamente a Mi actividad. Los errores mantienen los datos y permiten corregir o reintentar.
-
-El guardado continúa siendo local y síncrono; cerrar el proceso borra los datos. [Auditoría, decisiones y comparación antes/después](docs/ux-review.md).
-
-- Explorar, buscar sin distinguir tildes, filtrar por categoría, zona, distrito y presupuesto y ordenar trabajos.
-- Abrir los detalles, guardar trabajos y enviar una propuesta con monto, presentación, teléfono obligatorio y correo opcional. Se evita postular dos veces al mismo trabajo.
-- Publicar un trabajo siguiendo las cinco pantallas y encontrarlo en **Mi actividad → Mis publicaciones**.
-- Desde **Mi actividad → Mis propuestas**, proponer un acuerdo con alcance, monto y fecha. Permanece pendiente de la aceptación de la otra persona.
-- En **Mis acuerdos**, revisar el ejemplo de Jorge, aceptarlo y marcarlo como completado con confirmación.
-
-## Perfil y búsqueda laboral
-
-- **Mi perfil laboral:** el avatar de la cabecera abre una pantalla para revisar y editar nombre, presentación, experiencia, oficios, hasta diez habilidades, distrito, disponibilidad y contacto opcional. No requiere cargar un CV. El botón Guardar se mantiene visible sobre el teclado.
-- **Para ti:** recomienda trabajos según oficios, coincidencias de habilidades en el anuncio y distrito del perfil. Cada resultado explica sus coincidencias; no usa IA, distancias ni porcentajes de compatibilidad. Puedes ordenar por mejor coincidencia.
-- **Filtros adicionales:** presupuesto mínimo y máximo, solo trabajos para hoy y ocultar trabajos donde ya postulaste. La búsqueda combina palabras sin distinguir tildes.
-- **Búsquedas guardadas:** conserva consulta, categoría, zona, distrito, rango de presupuesto, filtros y orden. Se pueden abrir y eliminar desde Guardados. Los resultados se recalculan con los trabajos de la sesión; no hay alertas push ni por correo.
-- **Postulación con perfil:** completa el teléfono y correo guardados para que puedas revisarlos y editarlos. Al enviar se conserva una copia de tu perfil de ese momento; editarlo después no cambia las propuestas anteriores.
-- **Seguimiento:** Mi actividad permite filtrar por estado, ver el recorrido y retirar una propuesta con confirmación mientras no tenga acuerdo. Una propuesta retirada permanece en el historial y permite volver a postular. Los estados de acuerdo solo cambian con acciones sobre el acuerdo vinculado; no se simula que un empleador haya leído o aceptado una propuesta.
-
-Referencias funcionales: [LinkedIn: recomendaciones por perfil y preferencias](https://www.linkedin.com/help/linkedin/answer/a512279/) e [Indeed: gestión de postulaciones](https://www.indeed.com/help/job-seekers/articles/4412589551757-my-jobs-managing-applied-jobs). Se conserva la identidad visual y el enfoque de trabajos locales de Plansol, sin integración con esas plataformas.
-
-<img src="docs/profile-mobile.png" width="280" alt="Perfil laboral de ejemplo en Android"> <img src="docs/saved-searches-mobile.png" width="280" alt="Búsquedas y trabajos guardados en Android">
-
-## Diseño
-
-Fondo blanco cálido, texto carbón y un acento terracota. Tipografía DM Sans, títulos directos y listas de trabajos con separadores; la búsqueda aparece al abrir la app. Perfil dividido en secciones y publicación mediante cinco pantallas con selección de categorías en filas. La marca conserva un pequeño sol dibujado en Flutter.
-
-Los cambios de sección usan transiciones cortas, guardar un trabajo anima el marcador y la selección de categoría responde con color y confirmación. Se respeta la opción del sistema para reducir las animaciones. En Android hay navegación inferior; la vista amplia incorpora un menú lateral.
-
-<img src="docs/preview-mobile.png" width="280" alt="Inicio de Plansol con búsqueda y lista de trabajos"> <img src="docs/publish-category.png" width="280" alt="Selección de categoría en el flujo de publicación">
-
-## Alcance
-
-Los perfiles, trabajos y acuerdos iniciales son ficticios. El estado vive en memoria y se reinicia al recargar o cerrar la app. Las acciones no contactan a personas reales. No hay servidor, autenticación, mensajería, GPS ni procesamiento de pagos. Las nuevas publicaciones no reciben postulaciones automáticas; las propuestas de acuerdo propias no simulan la aceptación de la otra parte.
-
-## Verificación
+Después de crear una cuenta o solicitar recuperación:
 
 ```sh
+python server/manage.py code --email persona@example.test --purpose verify
+python server/manage.py code --email persona@example.test --purpose reset
+```
+
+Introduce el código en la app. Vence en 20 minutos y se consume una vez. Correo real, SMS, push, ATS y videollamadas propias requieren integración. Las entrevistas remotas aceptan un enlace HTTPS proporcionado por el empleador.
+
+## Datos y decisiones
+
+Cada operación privada comprueba identidad, membresía activa, organización, vacante asignada y acceso al expediente. Esto incluye descargar CV y acceder por ID. Las escrituras usan transacciones; enviar y cerrar una vacante se resuelven en la misma base. Las versiones detectan cambios de otro reclutador.
+
+Los PDF se comprueban por tamaño, cabecera y terminación; se rechazan scripts y archivos incrustados. No tienen URL pública. Este entorno no incorpora antivirus ni almacenamiento externo. No registra contactos, CV, mensajes o tokens en logs.
+
+Los borradores de postulación se cifran en Android al escribir. **Guardar borrador y salir** los guarda también en el servidor. Cerrar sesión revoca la sesión y limpia la caché privada del dispositivo. Eliminar la cuenta borra perfil actual, búsquedas y borradores; conserva expedientes enviados, mensajes compartidos y auditoría según la política explicada en la app. Esa política requiere definición operativa antes de producción.
+
+El prototipo 0.4 solo tenía estado en memoria, sin datos persistidos que migrar. Sus clases y pruebas se conservan como referencia y regresión; `lib/platform/` es el flujo principal. Los acuerdos anteriores se integran en la postulación de trabajos puntuales. [Auditoría anterior](docs/ux-review.md) · [Alcance, comparación y pendientes 0.5](docs/platform-implementation.md).
+
+## Verificación y APK
+
+```sh
+python -m unittest discover -s server -p test_platform.py -v
 flutter analyze
 flutter test
 flutter build apk --debug --target-platform android-arm64
 ```
 
-El código se organiza en `lib/app.dart` (navegación principal), `lib/jobs/` (detalle y postulación), `lib/publishing/` (rutas y borrador de publicación), `lib/location/` (catálogo de Lima y selector compartido), `lib/career/` (perfil y seguimiento), `lib/search/` (criterios guardables y coincidencias), `lib/sheets.dart` (acuerdos y paneles auxiliares), `lib/widgets.dart` (componentes), `lib/store.dart` (estado de la demo), `lib/models.dart`, `lib/validators.dart` y `lib/theme.dart`.
+APK: `build/app/outputs/flutter-apk/app-debug.apk`. HTTP de desarrollo se permite solo en loopback y el host del emulador. Una distribución pública necesita API HTTPS y configuración propia.
+
+Comprobación del 15/11/2026: análisis de Flutter sin incidencias, 59 pruebas Flutter y 23 del servidor aprobadas. Las pruebas cubren también el recorrido entre roles sobre HTTP real. APK debug ARM64 0.5.0 compilado. La instalación y prueba manual de esta versión en el teléfono, TalkBack y los selectores nativos de PDF quedan pendientes: el dispositivo dejó de estar conectado por USB.
+
+## Archivos principales
+
+| Ruta | Responsabilidad |
+| --- | --- |
+| `lib/platform/api.dart` | Cliente HTTP, sesión, borradores y coordinación. |
+| `lib/platform/` | Búsqueda, postulación, candidato, empleador, mensajes y moderación. |
+| `lib/platform/components.dart`, `lib/theme.dart` | Componentes y dirección visual compartida. |
+| `lib/main.dart` | Entrada y enlaces propios a ofertas. |
+| `server/domain.py` | Permisos y comandos transaccionales. |
+| `server/migrations/` | Esquema versionado y unicidad. |
+| `server/app.py`, `seed.py`, `manage.py` | HTTP local, alertas, cuentas ficticias y buzón. |
+| `server/test_platform.py`, `test/platform_flow_test.dart` | Reglas entre roles y recorridos Flutter. |
+
+Catálogo reutilizado: [INEI, distritos de Lima](https://www.gob.pe/institucion/inei/noticias/1092367-lima-supera-los-10-millones-400-mil-habitantes) y [MML, PLANEFA 2025](https://sinia.minam.gob.pe/sites/default/files/archivos/public/docs/PLANEFA%202025.pdf). Se mantiene DM Sans, fondo cálido, texto carbón y acento terracota.
